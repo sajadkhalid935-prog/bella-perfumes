@@ -3327,6 +3327,13 @@ body.christmas-mode .footer-credit-badge:hover .credit-six-hat {
   animation: gentleOilGlow 3.2s ease-in-out infinite;
 }
 
+.engineer-oil-img {
+  width: 24px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
+}
+
 @keyframes gentleOilGlow {
   0%, 100% { box-shadow: 0 0 14px rgba(205, 149, 52, 0.24), inset 0 1px 0 rgba(236, 200, 128, 0.3); transform: translateY(0); }
   50% { box-shadow: 0 0 24px rgba(236, 200, 128, 0.48), inset 0 1px 0 rgba(236, 200, 128, 0.5); transform: translateY(-2px); }
