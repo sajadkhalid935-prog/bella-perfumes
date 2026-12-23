@@ -1,0 +1,358 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — BELLA PERFUMES (bella-perfumes-iq-c0fe8)
+// ===============================================================
+//
+// Collection: orders
+// Document ID: {orderId} (matches payload.id, e.g. 'BP-2026-1042')
+// Access:
+//   - create: Public (unauthenticated customers submit checkout orders
+//     directly from mobile/desktop via setDoc). Strictly validated.
+//   - read, delete: Admin only (protects customer PII: phone, address).
+//   - update: Admin only (status transitions only; core order data immutable).
+// Fields:
+//   - id: string (required, immutable, 1..60 chars, must equal orderId)
+//   - createdAt: string (required, immutable, 10..40 chars, ISO 8601 timestamp)
+//   - status: string (required, 'pending' on create; enum on update:
+//     ['pending', 'accepted', 'delivered', 'rejected'])
+//   - customer: map (required, immutable, exact keys below):
+//     - fullName: string (required, 2..120 chars)
+//     - phone: string (required, 8..30 chars)
+//     - governorate: string (required, 2..60 chars)
+//     - address: string (required, 3..400 chars)
+//     - notes: string (required, 0..400 chars)
+//   - items: list (required, immutable, 1..50 items; first item validated):
+//     - productId: string (required, 0..80 chars)
+//     - name: string (required, 1..260 chars)
+//     - sizeLabel: string (required, 0..80 chars)
+//     - unitPrice: number (int or float, 0..50000000)
+//     - quantity: number (int or float, 1..50)
+//     - image: string (required, 0..500 chars)
+//   - total: number (required, immutable, int or float, > 0 && <= 50000000)
+//   - paymentMethod: string (required, immutable, 2..80 chars)
+//
+// Collection: products
+// Document ID: {productId} (matches payload.id, e.g. 'p-georgina-pkg')
+// Access:
+//   - read: Public (public e-commerce storefront catalog).
+//   - create, update, delete: Admin only, with schema validation.
+// Fields:
+//   - id: string (required, immutable, 1..100 chars, must equal productId)
+//   - name: string (required, 1..200 chars)
+//   - subtitle: string (optional, 0..300 chars)
+//   - category: string (required, enum: ['men', 'women', 'unisex', 'splashes', 'packages'])
+//   - isPackage: bool (optional)
+//   - hasSceneBg: bool (optional)
+//   - image: string (required, 0..900000 chars — relative path, URL, or compressed data URL)
+//   - longevity: string (optional, 0..60 chars)
+//   - badge: string (optional, 0..80 chars)
+//   - originalPrice: number (optional, int or float, 0..50000000)
+//   - traits: list (optional, 0..30 items)
+//   - description: string (optional, 0..4000 chars)
+//   - notes: list (optional, 0..40 items)
+//   - sizes: list (required, 1..20 items; first item validated: id, label, price)
+//   - sortOrder: number (optional, int or float, -1000..100000)
+//
+// Collection: slides
+// Document ID: {slideId} (matches payload.id, e.g. 'slide-welcome')
+// Access:
+//   - read: Public (public storefront hero carousel).
+//   - create, update, delete: Admin only, with schema validation.
+// Fields:
+//   - id: string (required, immutable, 1..100 chars, must equal slideId)
+//   - layout: string (optional, 0..40 chars)
+//   - theme: string (optional, 0..40 chars)
+//   - christmasOnly: bool (optional)
+//   - isPhotoFrame: bool (optional)
+//   - badge: string (optional, 0..200 chars)
+//   - title: string (required, 1..200 chars)
+//   - titleGold: string (optional, 0..200 chars)
+//   - description: string (optional, 0..1000 chars)
+//   - metaLine: string (optional, 0..300 chars)
+//   - priceNow: string (optional, 0..80 chars)
+//   - priceOld: string (optional, 0..80 chars)
+//   - priceSave: string (optional, 0..80 chars)
+//   - image: string (required, 0..900000 chars — relative path, URL, or compressed data URL)
+//   - ctaLabel: string (optional, 0..100 chars)
+//   - actionType: string (optional, 0..40 chars)
+//   - actionTarget: string (optional, 0..120 chars)
+//   - offerTitle: string (optional, 0..200 chars)
+//   - offerPrice: number (optional, int or float, 0..50000000)
+//   - secondaryLabel: string (optional, 0..100 chars)
+//   - secondaryTarget: string (optional, 0..120 chars)
+//   - secondaryUrl: string (optional, 0..500 chars)
+//   - sortOrder: number (optional, int or float, -1000..100000)
+//
+// Collection: settings
+// Document ID: 'store' only
+// Access:
+//   - read: Public only for docId == 'store' (seasonal theme toggle).
+//   - create, update, delete: Admin only for docId == 'store', with schema validation.
+// Fields:
+//   - christmasMode: bool (required)
+//
+// All other paths are denied by default.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Verify sole store administrator by pinned Firebase Auth UID
+    function isAdmin() {
+      return isAuthenticated() &&
+             request.auth.uid == 'NcDx1rVIdTg39vbKScFk0hogFYf1';
+    }
+
+    // Verify a map/document has all required keys
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Verify a map/document has only explicitly allowed keys
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate required string type and inclusive byte/char length bounds
+    function isValidStringLen(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    // Validate optional string field when present in a map
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidStringLen(data[field], minLen, maxLen);
+    }
+
+    // Validate optional boolean field when present in a map
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate numeric value (int or float) within inclusive range
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) &&
+             val >= minVal &&
+             val <= maxVal;
+    }
+
+    // Validate optional numeric field within inclusive range
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) || isValidNumberRange(data[field], minVal, maxVal);
+    }
+
+    // Validate optional list field with maximum length cap
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // Ensure specified immutable fields are untouched on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidOrderStatus(status) {
+      return status is string &&
+             status in ['pending', 'accepted', 'delivered', 'rejected'];
+    }
+
+    function isValidCustomer(customer) {
+      return customer is map &&
+             hasOnlyAllowedFields(customer, ['fullName', 'phone', 'governorate', 'address', 'notes']) &&
+             hasRequiredFields(customer, ['fullName', 'phone', 'governorate', 'address', 'notes']) &&
+             isValidStringLen(customer.fullName, 2, 120) &&
+             isValidStringLen(customer.phone, 8, 30) &&
+             isValidStringLen(customer.governorate, 2, 60) &&
+             isValidStringLen(customer.address, 3, 400) &&
+             isValidStringLen(customer.notes, 0, 400);
+    }
+
+    function isValidOrderItem(item) {
+      return item is map &&
+             hasOnlyAllowedFields(item, ['productId', 'name', 'sizeLabel', 'unitPrice', 'quantity', 'image']) &&
+             hasRequiredFields(item, ['productId', 'name', 'sizeLabel', 'unitPrice', 'quantity', 'image']) &&
+             isValidStringLen(item.productId, 0, 80) &&
+             isValidStringLen(item.name, 1, 260) &&
+             isValidStringLen(item.sizeLabel, 0, 80) &&
+             isValidNumberRange(item.unitPrice, 0, 50000000) &&
+             isValidNumberRange(item.quantity, 1, 50) &&
+             isValidStringLen(item.image, 0, 500);
+    }
+
+    function isValidOrder(data, orderId) {
+      return hasOnlyAllowedFields(data, ['id', 'createdAt', 'status', 'customer', 'items', 'total', 'paymentMethod']) &&
+             hasRequiredFields(data, ['id', 'createdAt', 'status', 'customer', 'items', 'total', 'paymentMethod']) &&
+             isValidStringLen(data.id, 1, 60) &&
+             data.id == orderId &&
+             isValidStringLen(data.createdAt, 10, 40) &&
+             isValidOrderStatus(data.status) &&
+             isValidCustomer(data.customer) &&
+             data.items is list &&
+             data.items.size() >= 1 &&
+             data.items.size() <= 50 &&
+             isValidOrderItem(data.items[0]) &&
+             (data.total is int || data.total is float) &&
+             data.total > 0 &&
+             data.total <= 50000000 &&
+             isValidStringLen(data.paymentMethod, 2, 80);
+    }
+
+    function isValidProductSize(sz) {
+      return sz is map &&
+             hasOnlyAllowedFields(sz, ['id', 'label', 'price']) &&
+             hasRequiredFields(sz, ['id', 'label', 'price']) &&
+             isValidStringLen(sz.id, 1, 80) &&
+             isValidStringLen(sz.label, 1, 160) &&
+             isValidNumberRange(sz.price, 0, 50000000);
+    }
+
+    function isValidProduct(data, productId) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'name', 'subtitle', 'category', 'isPackage', 'hasSceneBg',
+               'image', 'longevity', 'badge', 'originalPrice', 'traits',
+               'description', 'notes', 'sizes', 'sortOrder'
+             ]) &&
+             hasRequiredFields(data, ['id', 'name', 'category', 'image', 'sizes']) &&
+             isValidStringLen(data.id, 1, 100) &&
+             data.id == productId &&
+             isValidStringLen(data.name, 1, 200) &&
+             isValidOptionalString(data, 'subtitle', 0, 300) &&
+             data.category is string &&
+             data.category in ['men', 'women', 'unisex', 'splashes', 'packages'] &&
+             isValidOptionalBool(data, 'isPackage') &&
+             isValidOptionalBool(data, 'hasSceneBg') &&
+             isValidStringLen(data.image, 0, 900000) &&
+             isValidOptionalString(data, 'longevity', 0, 60) &&
+             isValidOptionalString(data, 'badge', 0, 80) &&
+             isValidOptionalNumber(data, 'originalPrice', 0, 50000000) &&
+             isValidOptionalList(data, 'traits', 30) &&
+             isValidOptionalString(data, 'description', 0, 4000) &&
+             isValidOptionalList(data, 'notes', 40) &&
+             data.sizes is list &&
+             data.sizes.size() >= 1 &&
+             data.sizes.size() <= 20 &&
+             isValidProductSize(data.sizes[0]) &&
+             isValidOptionalNumber(data, 'sortOrder', -1000, 100000);
+    }
+
+    function isValidSlide(data, slideId) {
+      return hasOnlyAllowedFields(data, [
+               'id', 'layout', 'theme', 'christmasOnly', 'isPhotoFrame',
+               'badge', 'title', 'titleGold', 'description', 'metaLine',
+               'priceNow', 'priceOld', 'priceSave', 'image', 'ctaLabel',
+               'actionType', 'actionTarget', 'offerTitle', 'offerPrice',
+               'secondaryLabel', 'secondaryTarget', 'secondaryUrl', 'sortOrder'
+             ]) &&
+             hasRequiredFields(data, ['id', 'title', 'image']) &&
+             isValidStringLen(data.id, 1, 100) &&
+             data.id == slideId &&
+             isValidOptionalString(data, 'layout', 0, 40) &&
+             isValidOptionalString(data, 'theme', 0, 40) &&
+             isValidOptionalBool(data, 'christmasOnly') &&
+             isValidOptionalBool(data, 'isPhotoFrame') &&
+             isValidOptionalString(data, 'badge', 0, 200) &&
+             isValidStringLen(data.title, 1, 200) &&
+             isValidOptionalString(data, 'titleGold', 0, 200) &&
+             isValidOptionalString(data, 'description', 0, 1000) &&
+             isValidOptionalString(data, 'metaLine', 0, 300) &&
+             isValidOptionalString(data, 'priceNow', 0, 80) &&
+             isValidOptionalString(data, 'priceOld', 0, 80) &&
+             isValidOptionalString(data, 'priceSave', 0, 80) &&
+             isValidStringLen(data.image, 0, 900000) &&
+             isValidOptionalString(data, 'ctaLabel', 0, 100) &&
+             isValidOptionalString(data, 'actionType', 0, 40) &&
+             isValidOptionalString(data, 'actionTarget', 0, 120) &&
+             isValidOptionalString(data, 'offerTitle', 0, 200) &&
+             isValidOptionalNumber(data, 'offerPrice', 0, 50000000) &&
+             isValidOptionalString(data, 'secondaryLabel', 0, 100) &&
+             isValidOptionalString(data, 'secondaryTarget', 0, 120) &&
+             isValidOptionalString(data, 'secondaryUrl', 0, 500) &&
+             isValidOptionalNumber(data, 'sortOrder', -1000, 100000);
+    }
+
+    function isValidSettings(data) {
+      return hasOnlyAllowedFields(data, ['christmasMode']) &&
+             hasRequiredFields(data, ['christmasMode']) &&
+             data.christmasMode is bool;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Customer orders: public create (checkout from any device) with strict
+    // validation; read/update/delete restricted strictly to admin to protect
+    // customer phone numbers and delivery addresses.
+    match /orders/{orderId} {
+      allow create: if isValidOrder(request.resource.data, orderId) &&
+                       request.resource.data.status == 'pending';
+
+      allow read, delete: if isAdmin();
+
+      allow update: if isAdmin() &&
+                       isValidOrder(request.resource.data, orderId) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+                       areImmutableFieldsUnchanged(['id', 'createdAt', 'customer', 'items', 'total', 'paymentMethod']);
+    }
+
+    // Storefront product catalog: public read, admin-only validated writes.
+    match /products/{productId} {
+      allow read: if true;
+
+      allow create: if isAdmin() &&
+                       isValidProduct(request.resource.data, productId);
+
+      allow update: if isAdmin() &&
+                       isValidProduct(request.resource.data, productId) &&
+                       areImmutableFieldsUnchanged(['id']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Storefront hero slides: public read, admin-only validated writes.
+    match /slides/{slideId} {
+      allow read: if true;
+
+      allow create: if isAdmin() &&
+                       isValidSlide(request.resource.data, slideId);
+
+      allow update: if isAdmin() &&
+                       isValidSlide(request.resource.data, slideId) &&
+                       areImmutableFieldsUnchanged(['id']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Store settings: only the 'store' document is publicly readable and
+    // admin-writable. All other document IDs in settings are denied.
+    match /settings/{docId} {
+      allow read: if docId == 'store';
+
+      allow create, update: if isAdmin() &&
+                               docId == 'store' &&
+                               isValidSettings(request.resource.data);
+
+      allow delete: if isAdmin() && docId == 'store';
+    }
+
+    // Default deny all other paths and collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

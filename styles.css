@@ -3367,6 +3367,21 @@ body.christmas-mode .footer-credit-badge:hover .credit-six-hat {
   margin-top: 4px;
 }
 
+.cloud-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 204, 113, 0.14);
+  border: 1px solid rgba(46, 204, 113, 0.45);
+  color: #8cf0b2;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(46, 204, 113, 0.16);
+}
+
 .admin-tabs {
   display: flex;
   gap: 10px;

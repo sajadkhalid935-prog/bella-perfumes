@@ -592,19 +592,23 @@
           <span>دخول محمي للإدارة</span>
         </div>
         <h2 id="al-title">دخول الأدمن</h2>
-        <p>أدخل رمز الدخول السري للوصول إلى لوحة إدارة المتجر والطلبات.</p>
+        <p>أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة إدارة المتجر والطلبات السحابية.</p>
       </div>
 
       <form id="admin-login-form" class="luxury-form" novalidate>
         <div class="form-group">
-          <label for="admin-code-input">رمز الدخول السري</label>
+          <label for="admin-user-input">اسم المستخدم</label>
+          <input type="text" id="admin-user-input" dir="ltr" placeholder="أدخل اسم المستخدم..." autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-code-input">كلمة المرور</label>
           <div class="password-input-wrap">
-            <input type="password" id="admin-code-input" dir="ltr" placeholder="أدخل رمز الدخول..." autocomplete="off" required />
-            <button type="button" id="toggle-admin-code" class="pw-toggle" aria-label="إظهار أو إخفاء الرمز">إظهار</button>
+            <input type="password" id="admin-code-input" dir="ltr" placeholder="أدخل كلمة المرور..." autocomplete="current-password" required />
+            <button type="button" id="toggle-admin-code" class="pw-toggle" aria-label="إظهار أو إخفاء كلمة المرور">إظهار</button>
           </div>
         </div>
-        <p id="admin-login-error" class="form-error" hidden>رمز الدخول غير صحيح، يرجى المحاولة مرة أخرى.</p>
-        <button type="submit" class="btn btn-gold btn-block btn-lg">دخول إلى لوحة التحكم</button>
+        <p id="admin-login-error" class="form-error" hidden>اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.</p>
+        <button type="submit" id="admin-login-submit" class="btn btn-gold btn-block btn-lg">دخول إلى لوحة التحكم</button>
       </form>
     </div>
   </div>
@@ -655,6 +659,7 @@
           </div>
         </div>
         <div class="admin-topbar-actions">
+          <span id="admin-cloud-badge" class="cloud-sync-pill" hidden>● متصل بالسحابة</span>
           <button type="button" class="btn btn-outline-gold btn-sm" data-close-modal="admin-dashboard-modal">العودة للمتجر</button>
           <button type="button" id="admin-logout-btn" class="btn btn-danger-outline btn-sm">تسجيل الخروج</button>
         </div>
@@ -970,5 +975,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="cloud.js"></script>
 </body>
 </html>

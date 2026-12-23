@@ -56,7 +56,6 @@
     paymentMethod: 'الدفع عند الاستلام',
     instagramHandle: '@bella.perfumes1',
     instagramUrl: 'https://www.instagram.com/bella.perfumes1/',
-    adminCode: '2006H',
     adminName: 'المهندس حسام الشبلي',
     logoPath: 'assets/images/logo.png'
   };
@@ -600,56 +599,7 @@
     }
   ];
 
-  const DEFAULT_ORDERS = [
-    {
-      id: 'BP-2026-1042',
-      createdAt: '2026-12-22T18:20:00+03:00',
-      status: 'pending',
-      customer: {
-        fullName: 'نور الهدى علي',
-        phone: '07701234567',
-        governorate: 'بغداد',
-        address: 'المنصور - شارع 14 رمضان - قرب مطعم الساعة',
-        notes: 'يفضل التواصل قبل التوصيل بنصف ساعة'
-      },
-      items: [
-        {
-          productId: 'p-georgina-pkg',
-          name: 'بكج جورجينا الفاخر',
-          sizeLabel: 'بكج كامل (3 عطور في صندوق وردي فاخر)',
-          unitPrice: 30000,
-          quantity: 1,
-          image: 'assets/images/georgina-package.jpg'
-        }
-      ],
-      total: 30000,
-      paymentMethod: 'الدفع عند الاستلام'
-    },
-    {
-      id: 'BP-2026-1038',
-      createdAt: '2026-12-21T14:05:00+03:00',
-      status: 'delivered',
-      customer: {
-        fullName: 'علي حسين الكعبي',
-        phone: '07809876543',
-        governorate: 'البصرة',
-        address: 'العشار - شارع الكويت - مجاور مصرف الرافدين',
-        notes: ''
-      },
-      items: [
-        {
-          productId: 'p-dior-homme',
-          name: 'بديل Dior Homme Intense',
-          sizeLabel: '100 مل',
-          unitPrice: 40000,
-          quantity: 1,
-          image: 'assets/images/perfume-dior-homme.jpg'
-        }
-      ],
-      total: 40000,
-      paymentMethod: 'الدفع عند الاستلام'
-    }
-  ];
+  const DEFAULT_ORDERS = [];
 
   function safeReadJSON(key, fallback) {
     try {

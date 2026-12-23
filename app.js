@@ -63,7 +63,13 @@
     editingProductId: null,
     pricingMode: 'standard',
     selectedTraits: new Set(['فواح وقوي']),
-    uploadedImageData: ''
+    uploadedImageData: '',
+    // Cloud Sync (Firebase Firestore & Auth)
+    cloudConnected: false,
+    ordersUnsub: null,
+    ordersLoadedOnce: false,
+    knownOrderIds: new Set(),
+    seededCloud: false
   };
 
   const $ = function (id) { return document.getElementById(id); };
@@ -322,6 +328,11 @@
     renderHeroSlider();
     if (persist) {
       Data.saveSettings(state.settings);
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        window.BellaCloud.saveSettings(state.settings).catch(function () {
+          showToast('تعذر حفظ إعداد الكريسماس سحابياً', 'error');
+        });
+      }
     }
     if (notify) {
       showToast(on ? 'تم تفعيل أجواء الكريسماس في المتجر ❄' : 'تم إطفاء وضع الكريسماس وعاد المتجر للوضع الكلاسيكي');
@@ -1600,27 +1611,63 @@
         paymentMethod: STORE_CONFIG.paymentMethod
       };
 
-      state.orders.unshift(newOrder);
-      Data.saveOrders(state.orders);
-
-      if (state.orderFromCart) {
-        state.cart = [];
-        Data.saveCart(state.cart);
-        updateCartBadge();
-        renderCart();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري إرسال الطلب...';
       }
 
-      $('order-form-view').hidden = true;
-      $('order-confirmation-view').hidden = false;
-      $('confirm-details').innerHTML =
-        '<div><strong>رقم الطلب:</strong> <span class="gold-text">' + escapeHtml(newOrder.id) + '</span></div>' +
-        '<div><strong>الاسم:</strong> ' + escapeHtml(fullName) + '</div>' +
-        '<div><strong>الهاتف:</strong> <span dir="ltr">' + escapeHtml(phone) + '</span></div>' +
-        '<div><strong>المحافظة:</strong> ' + escapeHtml(governorate) + ' — ' + escapeHtml(address) + '</div>' +
-        '<div><strong>المبلغ المطلوب:</strong> <strong class="gold-text">' + formatIQD(total) + '</strong></div>';
+      const finishSuccess = function () {
+        if (state.orderFromCart) {
+          state.cart = [];
+          Data.saveCart(state.cart);
+          updateCartBadge();
+          renderCart();
+        }
 
-      form.reset();
-      showToast('تم إرسال طلبك بنجاح إلى لوحة الإدارة!');
+        $('order-form-view').hidden = true;
+        $('order-confirmation-view').hidden = false;
+        $('confirm-details').innerHTML =
+          '<div><strong>رقم الطلب:</strong> <span class="gold-text">' + escapeHtml(newOrder.id) + '</span></div>' +
+          '<div><strong>الاسم:</strong> ' + escapeHtml(fullName) + '</div>' +
+          '<div><strong>الهاتف:</strong> <span dir="ltr">' + escapeHtml(phone) + '</span></div>' +
+          '<div><strong>المحافظة:</strong> ' + escapeHtml(governorate) + ' — ' + escapeHtml(address) + '</div>' +
+          '<div><strong>المبلغ المطلوب:</strong> <strong class="gold-text">' + formatIQD(total) + '</strong></div>';
+
+        form.reset();
+        showToast('تم إرسال طلبك بنجاح إلى لوحة الإدارة!');
+      };
+
+      const restoreBtn = function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      };
+
+      if (window.BellaCloud && window.BellaCloud.isReady) {
+        window.BellaCloud.createOrder(newOrder)
+          .then(function () {
+            if (window.BellaCloud.isAdminSignedIn()) {
+              if (!state.orders.some(function (o) { return o.id === newOrder.id; })) {
+                state.orders.unshift(newOrder);
+              }
+              Data.saveOrders(state.orders);
+            }
+            finishSuccess();
+          })
+          .catch(function () {
+            errEl.textContent = 'تعذر إرسال الطلب إلى السحابة، يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
+            errEl.hidden = false;
+          })
+          .finally(restoreBtn);
+      } else {
+        state.orders.unshift(newOrder);
+        Data.saveOrders(state.orders);
+        finishSuccess();
+        restoreBtn();
+      }
     });
   }
 
@@ -1628,21 +1675,35 @@
      11. Admin Authentication & Dashboard
      ------------------------------------------------------------------------ */
   function handleOpenAdmin() {
-    if (Data.isAdminAuthenticated()) {
+    const authed = (window.BellaCloud && window.BellaCloud.isReady)
+      ? window.BellaCloud.isAdminSignedIn()
+      : Data.isAdminAuthenticated();
+    if (authed) {
       openAdminDashboard();
     } else {
       $('admin-login-error').hidden = true;
+      const userInp = $('admin-user-input');
+      if (userInp) userInp.value = '';
       $('admin-code-input').value = '';
       openModal('admin-login-modal');
-      setTimeout(function () { $('admin-code-input').focus(); }, 180);
+      setTimeout(function () {
+        if (userInp) userInp.focus();
+        else $('admin-code-input').focus();
+      }, 180);
     }
   }
 
   function openAdminDashboard() {
-    state.orders = Data.loadOrders();
-    state.products = Data.loadProducts();
-    state.slides = Data.loadSlides();
-    state.settings = Data.loadSettings();
+    if (!state.cloudConnected) {
+      state.orders = Data.loadOrders();
+      state.products = Data.loadProducts();
+      state.slides = Data.loadSlides();
+      state.settings = Data.loadSettings();
+    }
+    const cloudBadge = $('admin-cloud-badge');
+    if (cloudBadge) {
+      cloudBadge.hidden = !(window.BellaCloud && window.BellaCloud.isAdminSignedIn());
+    }
     updateChristmasAdminUI(state.settings.christmasMode);
     renderAdminStats();
     renderAdminOrders();
@@ -1752,12 +1813,22 @@
             if (!confirm('هل تريد حذف هذا الطلب نهائياً؟')) return;
             state.orders = state.orders.filter(function (o) { return o.id !== oid; });
             Data.saveOrders(state.orders);
+            if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+              window.BellaCloud.deleteOrder(oid).catch(function () {
+                showToast('تعذر حذف الطلب من السحابة', 'error');
+              });
+            }
             showToast('تم حذف الطلب');
           } else {
             const target = state.orders.find(function (o) { return o.id === oid; });
             if (target) {
               target.status = action;
               Data.saveOrders(state.orders);
+              if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+                window.BellaCloud.updateOrderStatus(oid, action).catch(function () {
+                  showToast('تعذر تحديث حالة الطلب في السحابة', 'error');
+                });
+              }
               showToast('تم تحديث حالة الطلب إلى: ' + ORDER_STATUS_META[action].label);
             }
           }
@@ -1892,6 +1963,11 @@
         if (!confirm('هل تريد حذف هذا العطر من المتجر؟')) return;
         state.products = state.products.filter(function (p) { return p.id !== pid; });
         Data.saveProducts(state.products);
+        if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+          window.BellaCloud.deleteProduct(pid).catch(function () {
+            showToast('تعذر حذف العطر من السحابة', 'error');
+          });
+        }
         renderAdminProductsList();
         renderAdminStats();
         renderProducts();
@@ -1915,23 +1991,71 @@
 
     $('admin-login-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      const val = $('admin-code-input').value.trim();
-      if (val === STORE_CONFIG.adminCode) {
-        Data.setAdminAuthenticated(true);
-        closeModal('admin-login-modal');
-        showToast('أهلاً بك، ' + STORE_CONFIG.adminName);
-        openAdminDashboard();
-      } else {
-        $('admin-login-error').hidden = false;
+      const userEl = $('admin-user-input');
+      const passEl = $('admin-code-input');
+      const errEl = $('admin-login-error');
+      const submitBtn = $('admin-login-submit');
+      const username = userEl ? userEl.value.trim() : '';
+      const password = passEl ? passEl.value : '';
+
+      const failLogin = function (msg) {
+        errEl.textContent = msg || 'اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.';
+        errEl.hidden = false;
         const card = $('admin-login-card');
         card.classList.remove('shake');
         void card.offsetWidth;
         card.classList.add('shake');
+      };
+
+      if (!window.BellaCloud || !window.BellaCloud.isReady) {
+        failLogin('خدمة السحابة قيد التحميل، يرجى الانتظار لحظة والمحاولة مجدداً.');
+        return;
       }
+
+      if (!username || !password) {
+        failLogin('يرجى إدخال اسم المستخدم وكلمة المرور.');
+        return;
+      }
+
+      errEl.hidden = true;
+      const origText = submitBtn ? submitBtn.textContent : 'دخول إلى لوحة التحكم';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري التحقق...';
+      }
+
+      window.BellaCloud.signInAdmin(username, password)
+        .then(function () {
+          Data.setAdminAuthenticated(true);
+          closeModal('admin-login-modal');
+          showToast('أهلاً بك، ' + STORE_CONFIG.adminName);
+          openAdminDashboard();
+        })
+        .catch(function () {
+          failLogin('اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.');
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origText;
+          }
+        });
     });
 
     $('admin-logout-btn').addEventListener('click', function () {
       Data.setAdminAuthenticated(false);
+      if (state.ordersUnsub) {
+        state.ordersUnsub();
+        state.ordersUnsub = null;
+      }
+      state.ordersLoadedOnce = false;
+      state.knownOrderIds = new Set();
+      state.orders = [];
+      const cloudBadge = $('admin-cloud-badge');
+      if (cloudBadge) cloudBadge.hidden = true;
+      if (window.BellaCloud && window.BellaCloud.isReady) {
+        window.BellaCloud.signOutAdmin().catch(function () {});
+      }
       closeModal('admin-dashboard-modal');
       showToast('تم تسجيل الخروج من لوحة الأدمن');
     });
@@ -2027,6 +2151,11 @@
     $('restore-defaults-btn').addEventListener('click', function () {
       if (!confirm('هل تريد استعادة الكتالوج الافتراضي لعطور بيلا؟')) return;
       state.products = Data.resetProducts();
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        window.BellaCloud.replaceAllProducts(state.products).catch(function () {
+          showToast('تعذر تحديث الكتالوج في السحابة', 'error');
+        });
+      }
       renderAdminProductsList();
       renderAdminStats();
       renderProducts();
@@ -2099,6 +2228,12 @@
       }
 
       const saved = Data.saveProducts(state.products);
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        const sortIdx = state.products.findIndex(function (p) { return p.id === productPayload.id; });
+        window.BellaCloud.saveProduct(productPayload, sortIdx >= 0 ? sortIdx : 0).catch(function () {
+          showToast('تعذر حفظ العطر سحابياً', 'error');
+        });
+      }
       if (!saved) {
         showToast('تحذير: المساحة التخزينية ممتلئة، استخدم صورة أصغر أو رابطاً مباشراً', 'error');
       }
@@ -2219,6 +2354,11 @@
         if (!confirm('هل تريد حذف هذا السلايد من الواجهة الرئيسية؟')) return;
         state.slides = state.slides.filter(function (s) { return s.id !== sid; });
         Data.saveSlides(state.slides);
+        if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+          window.BellaCloud.deleteSlide(sid).catch(function () {
+            showToast('تعذر حذف السلايد من السحابة', 'error');
+          });
+        }
         state.heroIndex = 0;
         renderAdminSlidesList();
         renderHeroSlider();
@@ -2259,6 +2399,11 @@
     $('restore-slides-btn').addEventListener('click', function () {
       if (!confirm('هل تريد استعادة السلايدات الافتراضية؟')) return;
       state.slides = Data.resetSlides();
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        window.BellaCloud.replaceAllSlides(state.slides).catch(function () {
+          showToast('تعذر تحديث السلايدات في السحابة', 'error');
+        });
+      }
       state.heroIndex = 0;
       renderAdminSlidesList();
       renderHeroSlider();
@@ -2330,6 +2475,12 @@
       }
 
       const saved = Data.saveSlides(state.slides);
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        const sortIdx = state.slides.findIndex(function (s) { return s.id === slidePayload.id; });
+        window.BellaCloud.saveSlide(slidePayload, sortIdx >= 0 ? sortIdx : state.slides.length).catch(function () {
+          showToast('تعذر حفظ السلايد سحابياً', 'error');
+        });
+      }
       if (!saved) {
         showToast('تحذير: المساحة التخزينية ممتلئة، استخدم صورة أصغر أو رابطاً مباشراً', 'error');
       }
@@ -2397,6 +2548,98 @@
   }
 
   /* ------------------------------------------------------------------------
+     12b. Live Cloud Sync Connection (Firebase Firestore & Auth)
+     ------------------------------------------------------------------------ */
+  function connectCloudSync() {
+    if (state.cloudConnected || !window.BellaCloud || !window.BellaCloud.isReady) return;
+    state.cloudConnected = true;
+    const Cloud = window.BellaCloud;
+
+    // Public real-time catalog & settings
+    Cloud.subscribeProducts(function (items, meta) {
+      if (!meta.empty && items.length > 0) {
+        state.products = items;
+        Data.saveProducts(items);
+        renderProducts();
+        if (!$('admin-dashboard-modal').hidden) {
+          renderAdminProductsList();
+          renderAdminStats();
+        }
+        if ($('offer-picker-modal') && !$('offer-picker-modal').hidden) {
+          renderOfferGrid();
+        }
+      }
+    });
+
+    Cloud.subscribeSlides(function (items, meta) {
+      if (!meta.empty && items.length > 0) {
+        state.slides = items;
+        Data.saveSlides(items);
+        renderHeroSlider();
+        if (!$('admin-dashboard-modal').hidden) {
+          renderAdminSlidesList();
+        }
+      }
+    });
+
+    Cloud.subscribeSettings(function (data, meta) {
+      if (meta.exists && data && typeof data.christmasMode === 'boolean') {
+        state.settings.christmasMode = data.christmasMode;
+        Data.saveSettings(state.settings);
+        applyChristmasMode(data.christmasMode, false, false);
+      }
+    });
+
+    // Admin authentication & private live orders stream
+    Cloud.onAuthChange(function (user) {
+      const cloudBadge = $('admin-cloud-badge');
+      if (user) {
+        Data.setAdminAuthenticated(true);
+        if (cloudBadge) cloudBadge.hidden = false;
+
+        if (!state.seededCloud) {
+          state.seededCloud = true;
+          Cloud.seedIfEmpty(Data.DEFAULT_PRODUCTS, Data.DEFAULT_SLIDES, Data.DEFAULT_SETTINGS).catch(function () {});
+        }
+
+        if (state.ordersUnsub) {
+          state.ordersUnsub();
+          state.ordersUnsub = null;
+        }
+        state.ordersLoadedOnce = false;
+        state.knownOrderIds = new Set();
+
+        state.ordersUnsub = Cloud.subscribeOrders(function (orders) {
+          if (state.ordersLoadedOnce) {
+            orders.forEach(function (o) {
+              if (o && o.id && !state.knownOrderIds.has(o.id) && o.status === 'pending') {
+                showToast('وصل طلب جديد من السحابة! #' + o.id);
+              }
+            });
+          }
+          state.ordersLoadedOnce = true;
+          state.knownOrderIds = new Set(orders.map(function (o) { return o.id; }));
+          state.orders = orders;
+          Data.saveOrders(orders);
+          renderAdminStats();
+          renderAdminOrders();
+        }, function () {
+          showToast('تعذر تحميل الطلبات السحابية', 'error');
+        });
+      } else {
+        Data.setAdminAuthenticated(false);
+        if (cloudBadge) cloudBadge.hidden = true;
+        if (state.ordersUnsub) {
+          state.ordersUnsub();
+          state.ordersUnsub = null;
+        }
+        state.ordersLoadedOnce = false;
+        state.knownOrderIds = new Set();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Init
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', function () {
@@ -2417,5 +2660,7 @@
     initAdminEvents();
     initSearchAndSync();
     observeReveals(document);
+    connectCloudSync();
+    window.addEventListener('bella-cloud-ready', connectCloudSync);
   });
 })();
