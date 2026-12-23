@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261223c" />
 </head>
 <body class="christmas-mode">
   <!-- شاشة التحميل الفاخرة -->
@@ -715,6 +715,7 @@
               <button type="button" class="pill-btn" data-order-filter="rejected">مرفوض</button>
             </div>
             <input type="search" id="admin-order-search" class="admin-search" placeholder="ابحث باسم الزبون، الهاتف، أو رقم الطلب..." />
+            <button type="button" id="admin-refresh-orders-btn" class="btn btn-outline-gold btn-sm">تحديث الطلبات ↻</button>
           </div>
           <div id="admin-orders-list" class="admin-orders-list"></div>
         </section>
@@ -973,8 +974,8 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
-  <script type="module" src="cloud.js"></script>
+  <script src="data.js?v=20261223c"></script>
+  <script src="app.js?v=20261223c"></script>
+  <script type="module" src="cloud.js?v=20261223c"></script>
 </body>
 </html>

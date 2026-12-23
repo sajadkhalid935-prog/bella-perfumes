@@ -24,10 +24,12 @@
     generateOrderId
   } = Data;
 
+  const IS_WEB = /^https?:$/i.test(window.location.protocol);
+
   const state = {
     products: Data.loadProducts(),
     slides: Data.loadSlides(),
-    orders: Data.loadOrders(),
+    orders: IS_WEB ? [] : Data.loadOrders(),
     cart: Data.loadCart(),
     settings: Data.loadSettings(),
     activeCategory: 'all',
@@ -68,6 +70,8 @@
     cloudConnected: false,
     ordersUnsub: null,
     ordersLoadedOnce: false,
+    ordersLoading: false,
+    ordersPollTimer: null,
     knownOrderIds: new Set(),
     seededCloud: false
   };
@@ -859,6 +863,9 @@
     const modal = $(id);
     if (!modal) return;
     modal.hidden = true;
+    if (id === 'admin-dashboard-modal') {
+      stopAdminOrdersPoll();
+    }
     const anyOpen = document.querySelector('.modal:not([hidden])');
     const drawerOpen = $('cart-drawer') && $('cart-drawer').classList.contains('is-open');
     if (!anyOpen && !drawerOpen) {
@@ -1646,28 +1653,38 @@
         }
       };
 
-      if (window.BellaCloud && window.BellaCloud.isReady) {
-        window.BellaCloud.createOrder(newOrder)
-          .then(function () {
-            if (window.BellaCloud.isAdminSignedIn()) {
-              if (!state.orders.some(function (o) { return o.id === newOrder.id; })) {
-                state.orders.unshift(newOrder);
-              }
-              Data.saveOrders(state.orders);
-            }
-            finishSuccess();
-          })
-          .catch(function () {
-            errEl.textContent = 'تعذر إرسال الطلب إلى السحابة، يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
-            errEl.hidden = false;
-          })
-          .finally(restoreBtn);
-      } else {
+      const doLocalFallback = function () {
         state.orders.unshift(newOrder);
         Data.saveOrders(state.orders);
         finishSuccess();
         restoreBtn();
+      };
+
+      if (!IS_WEB) {
+        doLocalFallback();
+        return;
       }
+
+      waitForCloudReady(10000)
+        .then(function (Cloud) {
+          return Cloud.createOrder(newOrder);
+        })
+        .then(function () {
+          if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+            if (!state.orders.some(function (o) { return o.id === newOrder.id; })) {
+              state.orders.unshift(newOrder);
+            }
+            Data.saveOrders(state.orders);
+            renderAdminStats();
+            renderAdminOrders();
+          }
+          finishSuccess();
+        })
+        .catch(function () {
+          errEl.textContent = 'تعذر إرسال الطلب إلى السحابة، يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
+          errEl.hidden = false;
+        })
+        .finally(restoreBtn);
     });
   }
 
@@ -1694,7 +1711,7 @@
   }
 
   function openAdminDashboard() {
-    if (!state.cloudConnected) {
+    if (!IS_WEB) {
       state.orders = Data.loadOrders();
       state.products = Data.loadProducts();
       state.slides = Data.loadSlides();
@@ -1711,6 +1728,11 @@
     populateSlideProductSelect();
     renderAdminSlidesList();
     openModal('admin-dashboard-modal');
+
+    if (IS_WEB && window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+      refreshCloudOrders(true);
+      startAdminOrdersPoll();
+    }
   }
 
   function renderAdminStats() {
@@ -1757,7 +1779,11 @@
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty-state"><p>لا توجد طلبات ضمن هذا الفلتر حالياً.</p></div>';
+      if (state.ordersLoading && !state.ordersLoadedOnce) {
+        container.innerHTML = '<div class="empty-state"><p>جاري تحميل الطلبات من السحابة...</p></div>';
+      } else {
+        container.innerHTML = '<div class="empty-state"><p>لا توجد طلبات ضمن هذا الفلتر حالياً.</p></div>';
+      }
       return;
     }
 
@@ -2007,11 +2033,6 @@
         card.classList.add('shake');
       };
 
-      if (!window.BellaCloud || !window.BellaCloud.isReady) {
-        failLogin('خدمة السحابة قيد التحميل، يرجى الانتظار لحظة والمحاولة مجدداً.');
-        return;
-      }
-
       if (!username || !password) {
         failLogin('يرجى إدخال اسم المستخدم وكلمة المرور.');
         return;
@@ -2024,15 +2045,23 @@
         submitBtn.textContent = 'جاري التحقق...';
       }
 
-      window.BellaCloud.signInAdmin(username, password)
+      waitForCloudReady(10000)
+        .then(function (Cloud) {
+          return Cloud.signInAdmin(username, password);
+        })
         .then(function () {
           Data.setAdminAuthenticated(true);
           closeModal('admin-login-modal');
           showToast('أهلاً بك، ' + STORE_CONFIG.adminName);
           openAdminDashboard();
+          refreshCloudOrders(true);
         })
-        .catch(function () {
-          failLogin('اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.');
+        .catch(function (err) {
+          if (err && err.message === 'CLOUD_TIMEOUT') {
+            failLogin('تعذر الاتصال بخدمة السحابة، تحقق من الإنترنت ثم حاول مجدداً.');
+          } else {
+            failLogin('اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى.');
+          }
         })
         .finally(function () {
           if (submitBtn) {
@@ -2044,11 +2073,13 @@
 
     $('admin-logout-btn').addEventListener('click', function () {
       Data.setAdminAuthenticated(false);
+      stopAdminOrdersPoll();
       if (state.ordersUnsub) {
         state.ordersUnsub();
         state.ordersUnsub = null;
       }
       state.ordersLoadedOnce = false;
+      state.ordersLoading = false;
       state.knownOrderIds = new Set();
       state.orders = [];
       const cloudBadge = $('admin-cloud-badge');
@@ -2059,6 +2090,13 @@
       closeModal('admin-dashboard-modal');
       showToast('تم تسجيل الخروج من لوحة الأدمن');
     });
+
+    const refreshOrdersBtn = $('admin-refresh-orders-btn');
+    if (refreshOrdersBtn) {
+      refreshOrdersBtn.addEventListener('click', function () {
+        refreshCloudOrders(false);
+      });
+    }
 
     const xmasToggle = $('admin-christmas-toggle');
     if (xmasToggle) {
@@ -2525,10 +2563,12 @@
           renderAdminStats();
         }
       } else if (e.key === STORAGE_KEYS.ORDERS) {
-        state.orders = Data.loadOrders();
-        if (!$('admin-dashboard-modal').hidden) {
-          renderAdminOrders();
-          renderAdminStats();
+        if (!IS_WEB) {
+          state.orders = Data.loadOrders();
+          if (!$('admin-dashboard-modal').hidden) {
+            renderAdminOrders();
+            renderAdminStats();
+          }
         }
       } else if (e.key === STORAGE_KEYS.CART) {
         state.cart = Data.loadCart();
@@ -2550,6 +2590,109 @@
   /* ------------------------------------------------------------------------
      12b. Live Cloud Sync Connection (Firebase Firestore & Auth)
      ------------------------------------------------------------------------ */
+  function waitForCloudReady(timeoutMs) {
+    if (window.BellaCloud && window.BellaCloud.isReady) {
+      return Promise.resolve(window.BellaCloud);
+    }
+    return new Promise(function (resolve, reject) {
+      const ms = timeoutMs || 10000;
+      let done = false;
+      const timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        window.removeEventListener('bella-cloud-ready', onReady);
+        reject(new Error('CLOUD_TIMEOUT'));
+      }, ms);
+      function onReady() {
+        if (done) return;
+        if (window.BellaCloud && window.BellaCloud.isReady) {
+          done = true;
+          clearTimeout(timer);
+          window.removeEventListener('bella-cloud-ready', onReady);
+          resolve(window.BellaCloud);
+        }
+      }
+      window.addEventListener('bella-cloud-ready', onReady);
+    });
+  }
+
+  function applyIncomingOrders(orders) {
+    if (state.ordersLoadedOnce) {
+      orders.forEach(function (o) {
+        if (o && o.id && !state.knownOrderIds.has(o.id) && o.status === 'pending') {
+          showToast('وصل طلب جديد من السحابة! #' + o.id);
+        }
+      });
+    }
+    state.ordersLoadedOnce = true;
+    state.ordersLoading = false;
+    state.knownOrderIds = new Set(orders.map(function (o) { return o.id; }));
+    state.orders = orders;
+    Data.saveOrders(orders);
+
+    const cloudBadge = $('admin-cloud-badge');
+    if (cloudBadge && window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      cloudBadge.textContent = '● متصل بالسحابة • ' + hh + ':' + mm;
+      cloudBadge.hidden = false;
+    }
+
+    renderAdminStats();
+    renderAdminOrders();
+  }
+
+  function refreshCloudOrders(silent) {
+    if (!window.BellaCloud || !window.BellaCloud.isAdminSignedIn()) return;
+    if (!state.ordersLoadedOnce) {
+      state.ordersLoading = true;
+      renderAdminOrders();
+    }
+    const btn = $('admin-refresh-orders-btn');
+    if (btn && !silent) {
+      btn.disabled = true;
+      btn.textContent = 'جاري التحديث...';
+    }
+    window.BellaCloud.fetchOrdersOnce()
+      .then(function (orders) {
+        applyIncomingOrders(orders);
+        if (!silent) {
+          showToast('تم تحديث الطلبات من السحابة (' + orders.length + ')');
+        }
+      })
+      .catch(function () {
+        state.ordersLoading = false;
+        renderAdminOrders();
+        if (!silent) {
+          showToast('تعذر تحديث الطلبات من السحابة، تحقق من الإنترنت', 'error');
+        }
+      })
+      .finally(function () {
+        if (btn && !silent) {
+          btn.disabled = false;
+          btn.textContent = 'تحديث الطلبات ↻';
+        }
+      });
+  }
+
+  function startAdminOrdersPoll() {
+    stopAdminOrdersPoll();
+    state.ordersPollTimer = setInterval(function () {
+      const dash = $('admin-dashboard-modal');
+      if (dash && !dash.hidden && window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        refreshCloudOrders(true);
+      }
+    }, 12000);
+  }
+
+  function stopAdminOrdersPoll() {
+    if (state.ordersPollTimer) {
+      clearInterval(state.ordersPollTimer);
+      state.ordersPollTimer = null;
+    }
+  }
+
   function connectCloudSync() {
     if (state.cloudConnected || !window.BellaCloud || !window.BellaCloud.isReady) return;
     state.cloudConnected = true;
@@ -2607,33 +2750,28 @@
           state.ordersUnsub = null;
         }
         state.ordersLoadedOnce = false;
+        state.ordersLoading = true;
         state.knownOrderIds = new Set();
 
+        // Direct HTTPS REST fetch immediately guarantees orders appear even if streaming lags
+        refreshCloudOrders(true);
+
+        // Live streaming listener stays active for instant sub-second updates
         state.ordersUnsub = Cloud.subscribeOrders(function (orders) {
-          if (state.ordersLoadedOnce) {
-            orders.forEach(function (o) {
-              if (o && o.id && !state.knownOrderIds.has(o.id) && o.status === 'pending') {
-                showToast('وصل طلب جديد من السحابة! #' + o.id);
-              }
-            });
-          }
-          state.ordersLoadedOnce = true;
-          state.knownOrderIds = new Set(orders.map(function (o) { return o.id; }));
-          state.orders = orders;
-          Data.saveOrders(orders);
-          renderAdminStats();
-          renderAdminOrders();
+          applyIncomingOrders(orders);
         }, function () {
-          showToast('تعذر تحميل الطلبات السحابية', 'error');
+          // Silent fallback handled by REST polling
         });
       } else {
         Data.setAdminAuthenticated(false);
+        stopAdminOrdersPoll();
         if (cloudBadge) cloudBadge.hidden = true;
         if (state.ordersUnsub) {
           state.ordersUnsub();
           state.ordersUnsub = null;
         }
         state.ordersLoadedOnce = false;
+        state.ordersLoading = false;
         state.knownOrderIds = new Set();
       }
     });

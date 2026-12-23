@@ -1,6 +1,8 @@
 /* ==========================================================================
    بيلا للعطور | BELLA PERFUMES
    طبقة المزامنة السحابية الحية عبر Firebase Cloud Firestore & Auth
+   مع دعم Long-Polling + Firestore HTTPS REST API الاحتياطي لضمان العمل
+   على جميع شبكات الهاتف والواي فاي في العراق
    Project: bella-perfumes-iq-c0fe8
    ========================================================================== */
 
@@ -12,7 +14,7 @@ import {
   onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import {
-  getFirestore,
+  initializeFirestore,
   collection,
   doc,
   getDoc,
@@ -34,9 +36,25 @@ const firebaseConfig = {
   measurementId: 'G-LSRRJJP130'
 };
 
+const REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+// Force long-polling to prevent WebChannel hangs/aborts on mobile carriers & proxies
+const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true,
+  useFetchStreams: false
+});
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('TIMEOUT')), ms);
+    promise.then(
+      (val) => { clearTimeout(timer); resolve(val); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
 
 function stripUndefined(obj) {
   const clean = {};
@@ -77,6 +95,101 @@ function sortByOrder(items) {
     const sb = typeof b.sortOrder === 'number' ? b.sortOrder : 0;
     return sa - sb;
   });
+}
+
+/* --------------------------------------------------------------------------
+   Firestore REST v1 Encoders / Decoders (Zero WebChannel dependency)
+   -------------------------------------------------------------------------- */
+function toFirestoreValue(val) {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') {
+    if (Number.isInteger(val)) return { integerValue: String(val) };
+    return { doubleValue: val };
+  }
+  if (typeof val === 'string') return { stringValue: val };
+  if (Array.isArray(val)) {
+    return { arrayValue: { values: val.map(toFirestoreValue) } };
+  }
+  if (typeof val === 'object') {
+    return { mapValue: { fields: toFirestoreFields(val) } };
+  }
+  return { stringValue: String(val) };
+}
+
+function toFirestoreFields(obj) {
+  const fields = {};
+  Object.keys(obj || {}).forEach((k) => {
+    if (obj[k] !== undefined) {
+      fields[k] = toFirestoreValue(obj[k]);
+    }
+  });
+  return fields;
+}
+
+function fromFirestoreValue(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return Boolean(v.booleanValue);
+  if ('nullValue' in v) return null;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('arrayValue' in v) {
+    return Array.isArray(v.arrayValue && v.arrayValue.values)
+      ? v.arrayValue.values.map(fromFirestoreValue)
+      : [];
+  }
+  if ('mapValue' in v) {
+    const out = {};
+    const f = (v.mapValue && v.mapValue.fields) || {};
+    Object.keys(f).forEach((k) => { out[k] = fromFirestoreValue(f[k]); });
+    return out;
+  }
+  return null;
+}
+
+function fromFirestoreDoc(docObj) {
+  const out = {};
+  const f = (docObj && docObj.fields) || {};
+  Object.keys(f).forEach((k) => { out[k] = fromFirestoreValue(f[k]); });
+  if (!out.id && docObj && docObj.name) {
+    const parts = String(docObj.name).split('/');
+    out.id = parts[parts.length - 1];
+  }
+  return out;
+}
+
+async function getAdminIdToken() {
+  if (!auth.currentUser) {
+    throw new Error('NOT_AUTHENTICATED');
+  }
+  return auth.currentUser.getIdToken();
+}
+
+function buildOrderPayload(order) {
+  const id = clampStr(order && order.id, 60);
+  const createdAt = clampStr((order && order.createdAt) || new Date().toISOString(), 40);
+  const c = (order && order.customer) || {};
+  const items = Array.isArray(order && order.items)
+    ? order.items.slice(0, 50).map(sanitizeOrderItem)
+    : [];
+
+  return {
+    id,
+    createdAt,
+    status: 'pending',
+    customer: {
+      fullName: clampStr(c.fullName, 120),
+      phone: clampStr(c.phone, 30),
+      governorate: clampStr(c.governorate, 60),
+      address: clampStr(c.address, 400),
+      notes: clampStr(c.notes, 400)
+    },
+    items,
+    total: Number((order && order.total) || 0),
+    paymentMethod: clampStr((order && order.paymentMethod) || 'الدفع عند الاستلام', 80)
+  };
 }
 
 const BellaCloud = {
@@ -162,40 +275,80 @@ const BellaCloud = {
     );
   },
 
+  // Direct HTTPS REST fetch — bulletproof fallback when WebChannel is paused/slow
+  async fetchOrdersOnce() {
+    const token = await getAdminIdToken();
+    const res = await fetch(`${REST_BASE}/orders?pageSize=200`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP_${res.status}`);
+    }
+    const json = await res.json();
+    const docs = Array.isArray(json.documents) ? json.documents : [];
+    const items = docs.map(fromFirestoreDoc);
+    items.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return items;
+  },
+
+  // Create order directly via HTTPS REST first fallback (or SDK with 6s timeout)
   async createOrder(order) {
-    const id = clampStr(order && order.id, 60);
-    const createdAt = clampStr((order && order.createdAt) || new Date().toISOString(), 40);
-    const c = (order && order.customer) || {};
-    const items = Array.isArray(order && order.items)
-      ? order.items.slice(0, 50).map(sanitizeOrderItem)
-      : [];
-
-    const payload = {
-      id,
-      createdAt,
-      status: 'pending',
-      customer: {
-        fullName: clampStr(c.fullName, 120),
-        phone: clampStr(c.phone, 30),
-        governorate: clampStr(c.governorate, 60),
-        address: clampStr(c.address, 400),
-        notes: clampStr(c.notes, 400)
-      },
-      items,
-      total: Number((order && order.total) || 0),
-      paymentMethod: clampStr((order && order.paymentMethod) || 'الدفع عند الاستلام', 80)
-    };
-
-    await setDoc(doc(db, 'orders', id), payload);
-    return payload;
+    const payload = buildOrderPayload(order);
+    try {
+      await withTimeout(setDoc(doc(db, 'orders', payload.id), payload), 6000);
+      return payload;
+    } catch (_sdkErr) {
+      const url = `${REST_BASE}/orders?documentId=${encodeURIComponent(payload.id)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: toFirestoreFields(payload) })
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`REST_CREATE_FAILED_${res.status}: ${errText}`);
+      }
+      return payload;
+    }
   },
 
   async updateOrderStatus(orderId, status) {
-    await updateDoc(doc(db, 'orders', String(orderId)), { status: String(status) });
+    const oid = String(orderId);
+    const st = String(status);
+    try {
+      await withTimeout(updateDoc(doc(db, 'orders', oid), { status: st }), 6000);
+    } catch (_sdkErr) {
+      const token = await getAdminIdToken();
+      const url = `${REST_BASE}/orders/${encodeURIComponent(oid)}?updateMask.fieldPaths=status`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ fields: toFirestoreFields({ status: st }) })
+      });
+      if (!res.ok) throw new Error(`REST_UPDATE_FAILED_${res.status}`);
+    }
   },
 
   async deleteOrder(orderId) {
-    await deleteDoc(doc(db, 'orders', String(orderId)));
+    const oid = String(orderId);
+    try {
+      await withTimeout(deleteDoc(doc(db, 'orders', oid)), 6000);
+    } catch (_sdkErr) {
+      const token = await getAdminIdToken();
+      const url = `${REST_BASE}/orders/${encodeURIComponent(oid)}`;
+      const res = await fetch(url, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error(`REST_DELETE_FAILED_${res.status}`);
+    }
   },
 
   async saveProduct(product, sortOrder) {
