@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050505" />
+  <title>بيلا للعطور | BELLA PERFUMES — بدائل زيتية فاخرة بثبات 48 ساعة</title>
+  <meta name="description" content="متجر بيلا للعطور | BELLA PERFUMES — بدائل زيتية فاخرة لعطورك المفضلة بثبات يدوم حتى 48 ساعة. توصيل لجميع محافظات العراق والدفع عند الاستلام." />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+
+  <!-- Google Fonts: Alexandria & IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="christmas-mode">
+  <!-- شاشة التحميل الفاخرة -->
+  <div id="preloader" class="preloader" aria-label="جاري تحميل متجر بيلا للعطور">
+    <div class="preloader-inner">
+      <div class="preloader-logo-ring">
+        <span class="ring-orbit"></span>
+        <img src="assets/images/logo.png" alt="شعار بيلا للعطور" class="preloader-logo" />
+      </div>
+      <h1 class="preloader-brand">بيلا للعطور</h1>
+      <p class="preloader-sub" dir="ltr">BELLA PERFUMES</p>
+      <p id="preloader-xmas-note" class="preloader-xmas-note">❄ أجواء وعروض الكريسماس الملكية ❄</p>
+      <div class="preloader-badge">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>ثبات يدوم 48 ساعة</span>
+      </div>
+      <div class="preloader-bar"><span class="preloader-bar-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- طبقة تأثيرات النقر الذهبية -->
+  <div id="click-fx-layer" class="click-fx-layer" aria-hidden="true"></div>
+
+  <!-- طبقة تساقط ثلوج الكريسماس -->
+  <canvas id="christmas-snow-canvas" class="christmas-snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- إشعارات فاخرة -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- شريط التنقل العلوي -->
+  <header id="navbar" class="navbar">
+    <div class="container navbar-inner">
+      <a href="#hero" class="brand-link" aria-label="بيلا للعطور الرئيسية">
+        <span class="brand-logo-wrap">
+          <img src="assets/images/logo.png" alt="BELLA PERFUMES" class="brand-logo" />
+          <svg class="xmas-santa-hat" viewBox="0 0 64 56" aria-hidden="true">
+            <path d="M8 38 C12 16, 30 6, 48 16 C52 18, 56 22, 57 27 L49 27 C46 21, 36 18, 29 22 C24 25, 22 31, 22 38 Z" fill="#b71c2b" stroke="#ecc880" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M4 37 C4 33, 8 31, 13 31 L43 31 C48 31, 51 34, 51 38 C51 42, 48 44, 43 44 L13 44 C8 44, 4 41, 4 37 Z" fill="#fff9ee" stroke="#ecc880" stroke-width="1.3"/>
+            <circle cx="56" cy="30" r="6" fill="#fff9ee" stroke="#ecc880" stroke-width="1.3"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-ar">بيلا للعطور</span>
+          <span class="brand-en" dir="ltr">BELLA PERFUMES</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#hero" class="nav-link active">الرئيسية</a>
+        <a href="#products" class="nav-link" data-nav-filter="all">العطور</a>
+        <a href="#products" class="nav-link" data-nav-filter="splashes">السبلاشات</a>
+        <a href="#products" class="nav-link" data-nav-filter="packages">البكجات</a>
+        <a href="#instagram" class="nav-link">إنستغرام</a>
+        <a href="#contact" class="nav-link">تواصل معنا</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="cart-open-btn" class="icon-btn cart-btn" aria-label="فتح سلة المشتريات">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span id="cart-count" class="cart-count" hidden>0</span>
+        </button>
+
+        <button type="button" id="admin-open-btn" class="btn-admin-nav">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>دخول الأدمن</span>
+        </button>
+
+        <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="فتح القائمة" aria-expanded="false">
+          <svg class="menu-icon-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <svg class="menu-icon-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden>
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- قائمة الهاتف -->
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <a href="#hero" class="mobile-link">الرئيسية</a>
+      <a href="#products" class="mobile-link" data-nav-filter="all">العطور</a>
+      <a href="#products" class="mobile-link" data-nav-filter="splashes">السبلاشات</a>
+      <a href="#products" class="mobile-link" data-nav-filter="packages">البكجات</a>
+      <a href="#instagram" class="mobile-link">إنستغرام (@bella.perfumes1)</a>
+      <a href="#contact" class="mobile-link">تواصل معنا</a>
+      <button type="button" class="mobile-link mobile-admin-trigger" data-open-admin>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>دخول الأدمن</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- شريط أضواء الزينة الاحتفالية للكريسماس -->
+  <div id="christmas-garland" class="christmas-garland" aria-hidden="true"></div>
+
+  <main>
+    <!-- السلايدر الرئيسي (Hero Slider) -->
+    <section id="hero" class="hero-section" aria-label="العروض الرئيسية">
+      <!-- شريط التهنئة الاحتفالي -->
+      <div id="christmas-ribbon" class="christmas-ribbon" aria-label="أجواء الكريسماس">
+        <span>❄ أجواء وعروض الكريسماس في بيلا للعطور ❄</span>
+      </div>
+      <div class="hero-ambient" aria-hidden="true"></div>
+      <div class="hero-slides" id="hero-slides" aria-live="polite">
+        <!-- تُملأ السلايدات ديناميكياً من data.js / LocalStorage -->
+      </div>
+
+      <!-- أزرار ومؤشرات السلايدر -->
+      <button type="button" id="hero-prev" class="hero-arrow hero-arrow-prev" aria-label="الشريحة السابقة">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button type="button" id="hero-next" class="hero-arrow hero-arrow-next" aria-label="الشريحة التالية">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="اختيار الشريحة"></div>
+    </section>
+
+    <!-- شريط المميزات الفاخرة -->
+    <section class="features-strip" aria-label="مميزات المتجر">
+      <div class="container features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div>
+            <h3>ثبات يدوم 48 ساعة</h3>
+            <p>تركيز زيتي فاخر وفوحان ثابت</p>
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div>
+            <h3>توصيل لكل العراق</h3>
+            <p>شحن سريع لجميع الـ 18 محافظة</p>
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <h3>الدفع عند الاستلام</h3>
+            <p>اطلب بثقة وادفع عند وصول طلبك</p>
+          </div>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          </div>
+          <div>
+            <h3>تغليف هدايا ملكي</h3>
+            <p>بكجات جاهزة للإهداء بأرقى لمسة</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم العطور والبكجات -->
+    <section id="products" class="products-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">مجموعة بيلا المختارة</span>
+          <h2 class="section-title">عطورنا الفاخرة <span class="gold-gradient-text">والبكجات الحصرية</span></h2>
+          <p class="section-subtitle">
+            اختر عطرَك المفضل ومرّر المؤشر لمشاهدة التفاعل ثلاثي الأبعاد للزجاجة، أو انقر لعرض التفاصيل واختيار الحجم المناسب.
+          </p>
+        </div>
+
+        <!-- دليل الأسعار الشفاف -->
+        <div class="pricing-guide reveal" aria-label="دليل الأحجام والأسعار">
+          <div class="pricing-chip">
+            <span class="chip-size">33 مل</span>
+            <span class="chip-price">15,000 د.ع</span>
+          </div>
+          <div class="pricing-chip">
+            <span class="chip-size">60 مل</span>
+            <span class="chip-price">25,000 د.ع</span>
+          </div>
+          <div class="pricing-chip">
+            <span class="chip-size">100 مل</span>
+            <span class="chip-price">40,000 د.ع</span>
+          </div>
+          <div class="pricing-chip pricing-chip-highlight">
+            <span class="chip-size">بكج جورجينا</span>
+            <span class="chip-price">30,000 د.ع</span>
+          </div>
+        </div>
+
+        <!-- شريط التصفية والبحث -->
+        <div class="controls-bar reveal">
+          <div id="category-filters" class="filter-tabs" role="tablist" aria-label="تصفية العطور">
+            <!-- تُملأ ديناميكياً -->
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="product-search" placeholder="ابحث عن اسم العطر أو الطابع..." aria-label="ابحث عن عطر" />
+          </div>
+        </div>
+
+        <!-- شبكة عرض العطور -->
+        <div id="products-grid" class="products-grid" aria-live="polite">
+          <!-- تُملأ ديناميكياً من data.js / LocalStorage -->
+        </div>
+
+        <div id="products-empty" class="empty-state" hidden>
+          <p>لم يتم العثور على عطور مطابقة لبحثك حالياً.</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-outline-gold">عرض جميع العطور</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم إنستغرام الرسمي -->
+    <section id="instagram" class="instagram-section">
+      <div class="container">
+        <div class="ig-header reveal">
+          <div>
+            <span class="section-eyebrow">تابع أحدث الإصدارات والعروض</span>
+            <h2 class="section-title">أحدث منشوراتنا على <span class="gold-gradient-text" dir="ltr">@bella.perfumes1</span></h2>
+            <p class="section-subtitle">
+              شاهد تجارب عملائنا، عروض البكجات اليومية، وأحدث البدائل الزيتية المضافة على حسابنا الرسمي.
+            </p>
+          </div>
+          <a href="https://www.instagram.com/bella.perfumes1/" target="_blank" rel="noopener noreferrer" class="btn btn-gold ig-follow-btn">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>تابعنا على إنستغرام</span>
+          </a>
+        </div>
+
+        <div id="instagram-grid" class="instagram-grid">
+          <!-- تُملأ ديناميكياً -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر وقسم التواصل -->
+  <footer id="contact" class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <img src="assets/images/logo.png" alt="شعار بيلا للعطور" class="footer-logo" />
+          <div>
+            <h3>بيلا للعطور</h3>
+            <p dir="ltr" class="footer-en">BELLA PERFUMES</p>
+          </div>
+        </div>
+        <p class="footer-about">
+          بدائل زيتية فاخرة لعطورك المفضلة، بثبات عالٍ يدوم حتى 48 ساعة. نجمع بين الفخامة، النقاء، والسعر المناسب مع خدمة التوصيل لجميع محافظات العراق.
+        </p>
+        <p class="footer-xmas-wish">❄ نتمنى لكم أعياداً سعيدة وأجواءً تفوح بالفخامة مع بيلا للعطور ❄</p>
+        <div class="footer-badges">
+          <span class="mini-gold-badge">ثبات 48 ساعة</span>
+          <span class="mini-gold-badge">الدفع عند الاستلام</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <ul class="footer-links">
+          <li><a href="#hero">الرئيسية</a></li>
+          <li><a href="#products" data-nav-filter="all">جميع العطور</a></li>
+          <li><a href="#products" data-nav-filter="men">عطور رجالية</a></li>
+          <li><a href="#products" data-nav-filter="women">عطور نسائية</a></li>
+          <li><a href="#products" data-nav-filter="splashes">السبلاشات</a></li>
+          <li><a href="#products" data-nav-filter="packages">البكجات والعروض</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>التوصيل والطلب</h4>
+        <ul class="footer-info-list">
+          <li>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>توصيل لجميع محافظات العراق (18 محافظة)</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>ثبات يدوم حتى 48 ساعة مضمونة</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>طريقة الدفع: الدفع عند الاستلام</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>تواصل معنا</h4>
+        <a href="https://www.instagram.com/bella.perfumes1/" target="_blank" rel="noopener noreferrer" class="footer-ig-card">
+          <div class="footer-ig-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </div>
+          <div>
+            <span class="footer-ig-title">حساب إنستغرام الرسمي</span>
+            <span class="footer-ig-handle" dir="ltr">@bella.perfumes1</span>
+          </div>
+        </a>
+        <button type="button" class="footer-admin-link" data-open-admin>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>لوحة تحكم الأدمن</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>© <span id="current-year">2026</span> بيلا للعطور | BELLA PERFUMES — جميع الحقوق محفوظة.</p>
+        <a href="https://www.instagram.com/6_dqr?cnvx=eHJvdnlmeW51dGRn&utm_source=qr" target="_blank" rel="noopener noreferrer" class="footer-credit-badge" aria-label="من تصميم وتعديل 6_dqr على إنستغرام">
+          <span class="credit-snow" aria-hidden="true">❄</span>
+          <span class="credit-label">من تصميم وتعديل</span>
+          <span class="credit-ig-pill">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span class="credit-handle" dir="ltr">
+              <span class="credit-six-wrap"><svg class="credit-six-hat" viewBox="0 0 44 36" aria-hidden="true"><path d="M7 24 C10 10, 22 4, 34 10 C37 12, 39 14, 40 18 L34 18 C32 14, 25 12, 20 14 C17 16, 15 20, 15 24 Z" fill="#c62032" stroke="#ecc880" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="22" width="30" height="6" rx="3" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/><circle cx="39" cy="19" r="4.2" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/></svg>6</span>_dqr
+            </span>
+          </span>
+          <span class="credit-snow" aria-hidden="true">❄</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- درج سلة المشتريات -->
+  <div id="cart-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="سلة المشتريات" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <h3>سلة المشتريات</h3>
+      </div>
+      <button type="button" id="cart-close-btn" class="modal-close-btn" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div id="cart-items-container" class="drawer-body">
+      <!-- تُملأ ديناميكياً -->
+    </div>
+
+    <div id="cart-footer" class="drawer-footer">
+      <div class="cart-summary-row">
+        <span>المجموع الكلي</span>
+        <strong id="cart-subtotal">0 د.ع</strong>
+      </div>
+      <p class="cart-cod-note">الدفع عند الاستلام • توصيل لجميع محافظات العراق</p>
+      <button type="button" id="cart-checkout-btn" class="btn btn-gold btn-block">إتمام الطلب الآن</button>
+    </div>
+  </aside>
+
+  <!-- نافذة تفاصيل العطر -->
+  <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
+    <div class="modal-backdrop" data-close-modal="product-modal"></div>
+    <div class="modal-dialog product-modal-dialog">
+      <button type="button" class="modal-close-btn floating-close" data-close-modal="product-modal" aria-label="إغلاق">✕</button>
+      <div class="product-modal-grid">
+        <!-- الجانب البصري والتدوير 3D -->
+        <div class="pm-visual-pane">
+          <div id="pm-turntable" class="turntable-stage" title="اسحب لتدوير الزجاجة ثلاثية الأبعاد">
+            <div class="turntable-aura"></div>
+            <img id="pm-image" src="assets/images/perfume-dior-homme.jpg" alt="" class="turntable-img" draggable="false" />
+          </div>
+          <div class="turntable-controls">
+            <span class="drag-hint">اسحب برفق لاستعراض الزجاجة أو اضغط لرش العطر</span>
+            <button type="button" id="pm-spin-btn" class="btn-spin-360">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 3.9L17.5 8.5l-3.9 1.6L12 14l-1.6-3.9L6.5 8.5l3.9-1.6L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/><path d="M5 17l.6 1.4L7 19l-1.4.6L5 21l-.6-1.4L3 19l1.4-.6L5 17z"/></svg>
+              <span>رشّ واستعراض العطر</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- الجانب التفصيلي والطلب -->
+        <div class="pm-info-pane">
+          <div class="pm-top-badges">
+            <span id="pm-category-badge" class="badge badge-category"></span>
+            <span id="pm-longevity-badge" class="badge badge-longevity"></span>
+            <span id="pm-featured-badge" class="badge badge-gold" hidden></span>
+          </div>
+
+          <h2 id="pm-title" class="pm-title"></h2>
+          <p id="pm-subtitle" class="pm-subtitle"></p>
+
+          <!-- نوع وطابع العطر -->
+          <div class="pm-block">
+            <span class="pm-label">نوع وطابع العطر:</span>
+            <div id="pm-traits" class="traits-row"></div>
+          </div>
+
+          <p id="pm-description" class="pm-description"></p>
+
+          <!-- المكونات العطرية -->
+          <div class="pm-block" id="pm-notes-block">
+            <span class="pm-label">المكونات العطرية:</span>
+            <div id="pm-notes" class="notes-row"></div>
+          </div>
+
+          <!-- اختيار الحجم وتحديث السعر فوراً -->
+          <div class="pm-block">
+            <span class="pm-label">اختر الحجم:</span>
+            <div id="pm-sizes" class="sizes-grid"></div>
+          </div>
+
+          <div class="pm-price-row">
+            <div>
+              <span class="pm-price-label">السعر النهائي</span>
+              <div class="pm-price-values">
+                <strong id="pm-price" class="pm-price-amount">15,000 د.ع</strong>
+                <span id="pm-original-price" class="pm-price-old" hidden></span>
+              </div>
+            </div>
+            <div class="qty-control" aria-label="الكمية">
+              <button type="button" id="pm-qty-minus" aria-label="تقليل الكمية">−</button>
+              <span id="pm-qty-val">1</span>
+              <button type="button" id="pm-qty-plus" aria-label="زيادة الكمية">+</button>
+            </div>
+          </div>
+
+          <div class="pm-actions">
+            <button type="button" id="pm-order-now-btn" class="btn btn-gold btn-lg">
+              <span>اطلب الآن</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" id="pm-add-cart-btn" class="btn btn-outline-gold btn-lg">أضف إلى السلة</button>
+          </div>
+          <p class="pm-delivery-note">توصيل متوفر لجميع محافظات العراق • الدفع عند الاستلام</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار عطور عرض شهر 12 / العروض الخاصة -->
+  <div id="offer-picker-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="op-title" hidden>
+    <div class="modal-backdrop" data-close-modal="offer-picker-modal"></div>
+    <div class="modal-dialog offer-picker-dialog">
+      <div class="op-header">
+        <button type="button" class="modal-close-btn floating-close" data-close-modal="offer-picker-modal" aria-label="إغلاق">✕</button>
+        <span id="op-eyebrow" class="section-eyebrow">❄ عرض شهر 12 للكريسماس</span>
+        <h2 id="op-title">اختر عطور العرض المفضلة</h2>
+        <p id="op-subtitle">اختر عطرين بحجم 50 مل من تشكيلتنا الفاخرة بسعر 35,000 د.ع فقط</p>
+        <div id="op-tier-bar" class="op-tier-bar" role="tablist" aria-label="اختيار باقة العرض">
+          <button type="button" class="op-tier-btn is-active" data-offer-tier="pair" role="tab" aria-selected="true">
+            <span class="op-tier-label">قطعتين 50 مل</span>
+            <strong class="op-tier-price">35,000 د.ع</strong>
+          </button>
+          <button type="button" class="op-tier-btn" data-offer-tier="single" role="tab" aria-selected="false">
+            <span class="op-tier-label">قطعة واحدة 50 مل</span>
+            <strong class="op-tier-price">20,000 د.ع</strong>
+          </button>
+        </div>
+      </div>
+
+      <div id="op-slots-tray" class="op-slots-tray" aria-live="polite">
+        <!-- تُملأ خانات العطور المختارة ديناميكياً -->
+      </div>
+
+      <div class="op-controls">
+        <div id="op-filters" class="op-filters" role="tablist" aria-label="تصفية عطور العرض">
+          <!-- تُملأ ديناميكياً -->
+        </div>
+        <div class="search-box op-search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="op-search" placeholder="ابحث عن اسم العطر..." aria-label="ابحث عن عطر للعرض" />
+        </div>
+      </div>
+
+      <div id="op-grid" class="op-grid" aria-live="polite">
+        <!-- تُملأ جميع العطور الفردية ديناميكياً -->
+      </div>
+
+      <div id="op-empty" class="op-empty" hidden>
+        <p>لا توجد عطور مطابقة لبحثك حالياً.</p>
+      </div>
+
+      <div class="op-footer">
+        <div class="op-footer-summary">
+          <span id="op-progress-text" class="op-progress-text">تم اختيار 0 من 2</span>
+          <strong id="op-total-price" class="op-total-price">35,000 د.ع</strong>
+        </div>
+        <button type="button" id="op-confirm-btn" class="btn btn-gold" disabled>
+          <span>إتمام طلب العرض الآن</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الطلب السريع -->
+  <div id="order-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="om-title" hidden>
+    <div class="modal-backdrop" data-close-modal="order-modal"></div>
+    <div class="modal-dialog order-modal-dialog">
+      <button type="button" class="modal-close-btn floating-close" data-close-modal="order-modal" aria-label="إغلاق">✕</button>
+
+      <!-- نموذج الطلب -->
+      <div id="order-form-view">
+        <div class="om-header">
+          <span class="section-eyebrow">إتمام الطلب السريع</span>
+          <h2 id="om-title">تأكيد بيانات التوصيل</h2>
+          <p>طريقة الدفع: <strong class="gold-text">الدفع عند الاستلام</strong></p>
+        </div>
+
+        <div id="order-summary-box" class="order-summary-box"></div>
+
+        <form id="order-form" class="luxury-form" novalidate>
+          <div class="form-group">
+            <label for="ord-name">الاسم الكامل <span class="req">*</span></label>
+            <input type="text" id="ord-name" required placeholder="مثال: أحمد علي محمد" autocomplete="name" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="ord-phone">رقم الهاتف <span class="req">*</span></label>
+              <input type="tel" id="ord-phone" dir="ltr" required placeholder="07XX XXX XXXX" autocomplete="tel" />
+            </div>
+            <div class="form-group">
+              <label for="ord-gov">المحافظة <span class="req">*</span></label>
+              <select id="ord-gov" required>
+                <option value="">اختر المحافظة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ord-address">العنوان التفصيلي <span class="req">*</span></label>
+            <textarea id="ord-address" rows="2" required placeholder="المنطقة، الشارع، أقرب نقطة دالة..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="ord-notes">ملاحظات إضافية (اختياري)</label>
+            <input type="text" id="ord-notes" placeholder="مثال: وقت مناسب للتوصيل أو بطاقة إهداء" />
+          </div>
+
+          <p id="order-form-error" class="form-error" hidden></p>
+
+          <button type="submit" class="btn btn-gold btn-block btn-lg">
+            <span>تأكيد وإرسال الطلب</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- رسالة تأكيد الطلب -->
+      <div id="order-confirmation-view" class="order-confirmation" hidden>
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2>تم استلام طلبك بنجاح!</h2>
+        <p class="confirm-lead">
+          شكراً لاختيارك <strong>بيلا للعطور</strong>. تم إرسال طلبك مباشرة إلى لوحة إدارة المتجر وسيتم التواصل معك قريباً لتأكيد التوصيل.
+        </p>
+        <div id="confirm-details" class="confirm-details"></div>
+        <div class="confirm-cod-pill">طريقة الدفع: الدفع عند الاستلام</div>
+        <button type="button" class="btn btn-gold btn-lg" data-close-modal="order-modal">متابعة التسوق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل دخول الأدمن -->
+  <div id="admin-login-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="al-title" hidden>
+    <div class="modal-backdrop" data-close-modal="admin-login-modal"></div>
+    <div class="modal-dialog login-modal-dialog" id="admin-login-card">
+      <button type="button" class="modal-close-btn floating-close" data-close-modal="admin-login-modal" aria-label="إغلاق">✕</button>
+      <div class="login-header">
+        <img src="assets/images/logo.png" alt="BELLA PERFUMES" class="login-logo" />
+        <div class="login-lock-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>دخول محمي للإدارة</span>
+        </div>
+        <h2 id="al-title">دخول الأدمن</h2>
+        <p>أدخل رمز الدخول السري للوصول إلى لوحة إدارة المتجر والطلبات.</p>
+      </div>
+
+      <form id="admin-login-form" class="luxury-form" novalidate>
+        <div class="form-group">
+          <label for="admin-code-input">رمز الدخول السري</label>
+          <div class="password-input-wrap">
+            <input type="password" id="admin-code-input" dir="ltr" placeholder="أدخل رمز الدخول..." autocomplete="off" required />
+            <button type="button" id="toggle-admin-code" class="pw-toggle" aria-label="إظهار أو إخفاء الرمز">إظهار</button>
+          </div>
+        </div>
+        <p id="admin-login-error" class="form-error" hidden>رمز الدخول غير صحيح، يرجى المحاولة مرة أخرى.</p>
+        <button type="submit" class="btn btn-gold btn-block btn-lg">دخول إلى لوحة التحكم</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة تحكم الأدمن المدمجة -->
+  <div id="admin-dashboard-modal" class="modal admin-fullscreen-modal" role="dialog" aria-modal="true" aria-labelledby="ad-welcome" hidden>
+    <div class="admin-shell">
+      <!-- شريط لوحة التحكم العلوي -->
+      <header class="admin-topbar">
+        <div class="admin-topbar-brand">
+          <img src="assets/images/logo.png" alt="BELLA PERFUMES" class="admin-logo" />
+          <div>
+            <p class="admin-role-label">لوحة تحكم بيلا للعطور</p>
+            <h2 id="ad-welcome" class="admin-welcome">
+              <span>أهلاً بك،</span>
+              <span class="gold-gradient-text">المهندس حسام الشبلي</span>
+              <span class="engineer-oil-badge" title="قنينة نفط — المهندس حسام الشبلي" aria-label="قنينة نفط">
+                <svg viewBox="0 0 40 44" width="24" height="26" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="oilGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#f2d590"/>
+                      <stop offset="50%" stop-color="#cd9534"/>
+                      <stop offset="100%" stop-color="#8d5c0d"/>
+                    </linearGradient>
+                    <linearGradient id="crudeFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2a2216"/>
+                      <stop offset="45%" stop-color="#110e0a"/>
+                      <stop offset="100%" stop-color="#040404"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- غطاء وعنق قنينة النفط -->
+                  <rect x="14.5" y="2.5" width="11" height="5" rx="2" fill="url(#oilGold)" stroke="#f6dfa6" stroke-width="0.6"/>
+                  <rect x="16" y="7.5" width="8" height="4.5" rx="1" fill="#181410" stroke="url(#oilGold)" stroke-width="1.2"/>
+                  <!-- مقبض جانبي صغير للقنينة -->
+                  <path d="M29 19 C33.5 19, 34 29, 29 30.5" stroke="url(#oilGold)" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <!-- جسم قنينة النفط -->
+                  <path d="M15.5 12 H24.5 L28.5 18.5 C29.2 19.7 29.5 21 29.5 22.5 V35.5 C29.5 38.3 27.3 40.5 24.5 40.5 H15.5 C12.7 40.5 10.5 38.3 10.5 35.5 V22.5 C10.5 21 10.8 19.7 11.5 18.5 L15.5 12 Z" fill="url(#crudeFill)" stroke="url(#oilGold)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <!-- لمعة زجاجية جانبية -->
+                  <path d="M14.2 21.5 V34" stroke="rgba(236, 200, 128, 0.45)" stroke-width="1.4" stroke-linecap="round"/>
+                  <!-- قطرة النفط الذهبية -->
+                  <path d="M20 20.5 C20 20.5 24.5 26 24.5 29.4 C24.5 31.9 22.5 33.9 20 33.9 C17.5 33.9 15.5 31.9 15.5 29.4 C15.5 26 20 20.5 20 20.5 Z" fill="url(#oilGold)"/>
+                  <path d="M18.3 29.2 C18.3 27.9 19.3 26.3 19.8 25.3" stroke="#fff6df" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+                  <!-- خط قاعدة ذهبي -->
+                  <line x1="13" y1="36.8" x2="27" y2="36.8" stroke="rgba(236, 200, 128, 0.35)" stroke-width="1" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </h2>
+          </div>
+        </div>
+        <div class="admin-topbar-actions">
+          <button type="button" class="btn btn-outline-gold btn-sm" data-close-modal="admin-dashboard-modal">العودة للمتجر</button>
+          <button type="button" id="admin-logout-btn" class="btn btn-danger-outline btn-sm">تسجيل الخروج</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+        <!-- بطاقة التحكم بوضع أجواء الكريسماس -->
+        <div class="admin-theme-control-card" aria-label="التحكم في وضع أجواء الكريسماس">
+          <div class="admin-theme-info">
+            <div class="admin-theme-icon" aria-hidden="true">❄</div>
+            <div>
+              <div class="admin-theme-title-row">
+                <h3>وضع أجواء الكريسماس</h3>
+                <span id="admin-xmas-status-badge" class="xmas-status-pill xmas-status-on">مُفعّل حالياً ❄</span>
+              </div>
+              <p>تحكم بتفعيل أو إطفاء تساقط الثلوج، أضواء الزينة، قبعة الكريسماس، والتأثيرات الاحتفالية في كامل المتجر.</p>
+            </div>
+          </div>
+          <div class="admin-theme-controls">
+            <label class="luxury-switch" title="تشغيل أو إطفاء وضع الكريسماس">
+              <input type="checkbox" id="admin-christmas-toggle" checked aria-label="تفعيل وضع أجواء الكريسماس" />
+              <span class="switch-slider"></span>
+            </label>
+            <button type="button" id="admin-christmas-btn" class="btn btn-outline-gold btn-sm">إطفاء وضع الكريسماس</button>
+          </div>
+        </div>
+
+        <!-- الإحصائيات السريعة -->
+        <div id="admin-stats-grid" class="admin-stats-grid"></div>
+
+        <!-- تبويبات الإدارة -->
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab is-active" data-admin-tab="orders" role="tab" aria-selected="true">
+            <span>إدارة الطلبات</span>
+            <span id="admin-pending-badge" class="tab-badge" hidden>0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="products" role="tab" aria-selected="false">
+            <span>إدارة العطور والبكجات</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="slides" role="tab" aria-selected="false">
+            <span>إدارة السلايدات</span>
+          </button>
+        </div>
+
+        <!-- تبويب 1: الطلبات -->
+        <section id="admin-tab-orders" class="admin-panel is-active">
+          <div class="admin-toolbar">
+            <div id="order-status-filters" class="status-filter-pills">
+              <button type="button" class="pill-btn is-active" data-order-filter="all">الكل</button>
+              <button type="button" class="pill-btn" data-order-filter="pending">قيد الانتظار</button>
+              <button type="button" class="pill-btn" data-order-filter="accepted">مقبول</button>
+              <button type="button" class="pill-btn" data-order-filter="delivered">تم التوصيل</button>
+              <button type="button" class="pill-btn" data-order-filter="rejected">مرفوض</button>
+            </div>
+            <input type="search" id="admin-order-search" class="admin-search" placeholder="ابحث باسم الزبون، الهاتف، أو رقم الطلب..." />
+          </div>
+          <div id="admin-orders-list" class="admin-orders-list"></div>
+        </section>
+
+        <!-- تبويب 2: العطور والبكجات -->
+        <section id="admin-tab-products" class="admin-panel" hidden>
+          <div class="admin-products-layout">
+            <!-- نموذج إضافة / تعديل عطر -->
+            <div class="admin-card admin-form-card">
+              <div class="admin-card-header">
+                <h3 id="product-form-title">إضافة عطر أو بكج جديد</h3>
+                <button type="button" id="cancel-edit-btn" class="btn-text-gold" hidden>إلغاء التعديل</button>
+              </div>
+
+              <form id="admin-product-form" class="luxury-form">
+                <input type="hidden" id="pf-id" />
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="pf-name">اسم العطر / البكج <span class="req">*</span></label>
+                    <input type="text" id="pf-name" required placeholder="مثال: بديل Creed Aventus" />
+                  </div>
+                  <div class="form-group">
+                    <label for="pf-subtitle">وصف مختصر (سطر فرعي)</label>
+                    <input type="text" id="pf-subtitle" placeholder="مثال: عطر ملكي بلمسة دخانية فاخرة" />
+                  </div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="pf-category">القسم <span class="req">*</span></label>
+                    <select id="pf-category" required>
+                      <option value="men">عطور رجالية</option>
+                      <option value="women">عطور نسائية</option>
+                      <option value="unisex">للجنسين</option>
+                      <option value="splashes">السبلاشات</option>
+                      <option value="packages">البكجات</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="pf-longevity">مدة الثبات</label>
+                    <input type="text" id="pf-longevity" value="48 ساعة" placeholder="48 ساعة" />
+                  </div>
+                  <div class="form-group">
+                    <label for="pf-badge">شارة مميزة (اختياري)</label>
+                    <input type="text" id="pf-badge" placeholder="جديد / الأكثر مبيعاً / عرض خاص" />
+                  </div>
+                </div>
+
+                <!-- الصورة: رفع أو رابط -->
+                <div class="form-group">
+                  <label>صورة العطر (رفع من الجهاز أو رابط مباشر)</label>
+                  <div class="image-upload-row">
+                    <img id="pf-image-preview" src="assets/images/perfume-dior-homme.jpg" alt="معاينة الصورة" class="pf-preview-img" />
+                    <div class="image-upload-inputs">
+                      <label class="file-upload-btn">
+                        <input type="file" id="pf-image-file" accept="image/*" hidden />
+                        <span>رفع صورة من الجهاز</span>
+                      </label>
+                      <input type="text" id="pf-image-url" dir="ltr" placeholder="أو الصق رابط الصورة أو المسار..." />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- نوع وطابع العطر -->
+                <div class="form-group">
+                  <label>نوع العطر وطابعه (اختر واحداً أو أكثر)</label>
+                  <div id="pf-traits-presets" class="traits-selector"></div>
+                  <input type="text" id="pf-traits-custom" placeholder="طوابع إضافية مفصولة بفاصلة (مثال: فخم، مسائي، بخوري)" />
+                </div>
+
+                <div class="form-group">
+                  <label for="pf-description">الوصف التفصيلي <span class="req">*</span></label>
+                  <textarea id="pf-description" rows="3" required placeholder="اكتب وصفاً جذاباً للعطر ونفحاته..."></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="pf-notes">المكونات العطرية (مفصولة بفاصلة)</label>
+                  <input type="text" id="pf-notes" placeholder="مثال: برغموت، أناناس، خشب البتولا، عنبر، مسك" />
+                </div>
+
+                <!-- نظام التسعير -->
+                <div class="form-group">
+                  <label>نظام الأحجام والأسعار (دينار عراقي)</label>
+                  <div class="pricing-mode-toggle">
+                    <button type="button" class="mode-btn is-active" data-pricing-mode="standard">أحجام متعددة (33 / 60 / 100 مل)</button>
+                    <button type="button" class="mode-btn" data-pricing-mode="package">سعر ثابت لبكج كامل</button>
+                  </div>
+
+                  <div id="pf-standard-prices" class="form-row-3 price-inputs-box">
+                    <div class="form-group">
+                      <label for="pf-price-33">سعر 33 مل</label>
+                      <input type="number" id="pf-price-33" min="0" step="500" value="15000" />
+                    </div>
+                    <div class="form-group">
+                      <label for="pf-price-60">سعر 60 مل</label>
+                      <input type="number" id="pf-price-60" min="0" step="500" value="25000" />
+                    </div>
+                    <div class="form-group">
+                      <label for="pf-price-100">سعر 100 مل</label>
+                      <input type="number" id="pf-price-100" min="0" step="500" value="40000" />
+                    </div>
+                  </div>
+
+                  <div id="pf-package-prices" class="form-row-3 price-inputs-box" hidden>
+                    <div class="form-group">
+                      <label for="pf-pkg-label">تسمية البكج</label>
+                      <input type="text" id="pf-pkg-label" value="بكج كامل فاخر" />
+                    </div>
+                    <div class="form-group">
+                      <label for="pf-pkg-price">سعر البكج (د.ع)</label>
+                      <input type="number" id="pf-pkg-price" min="0" step="500" value="30000" />
+                    </div>
+                    <div class="form-group">
+                      <label for="pf-pkg-old-price">السعر قبل الخصم (اختياري)</label>
+                      <input type="number" id="pf-pkg-old-price" min="0" step="500" placeholder="45000" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-submit-row">
+                  <button type="submit" id="pf-submit-btn" class="btn btn-gold btn-lg">إضافة العطر إلى المتجر</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- قائمة العطور الحالية -->
+            <div class="admin-card admin-catalog-card">
+              <div class="admin-card-header">
+                <h3>الكتالوج الحالي (<span id="admin-products-count">0</span>)</h3>
+                <button type="button" id="restore-defaults-btn" class="btn-text-muted">استعادة الافتراضي</button>
+              </div>
+              <div id="admin-products-list" class="admin-products-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- تبويب 3: إدارة السلايدات -->
+        <section id="admin-tab-slides" class="admin-panel" hidden>
+          <div class="admin-products-layout">
+            <!-- نموذج إضافة / تعديل سلايد -->
+            <div class="admin-card admin-form-card">
+              <div class="admin-card-header">
+                <h3 id="slide-form-title">إضافة سلايد جديد للواجهة</h3>
+                <button type="button" id="cancel-slide-edit-btn" class="btn-text-gold" hidden>إلغاء التعديل</button>
+              </div>
+
+              <form id="admin-slide-form" class="luxury-form">
+                <input type="hidden" id="sf-id" />
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="sf-title">العنوان الرئيسي <span class="req">*</span></label>
+                    <input type="text" id="sf-title" required placeholder="مثال: عرض الشتاء الخاص" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sf-title-gold">العنوان الذهبي المميز</label>
+                    <input type="text" id="sf-title-gold" placeholder="مثال: خصم يصل إلى 25%" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="sf-badge">الشارة العلوية (اختياري)</label>
+                  <input type="text" id="sf-badge" placeholder="مثال: ❄ عرض موسمي محدود" />
+                </div>
+
+                <div class="form-group">
+                  <label for="sf-description">الوصف</label>
+                  <textarea id="sf-description" rows="2" placeholder="اكتب تفاصيل العرض أو البكج..."></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>صورة السلايد (رفع من الجهاز أو رابط مباشر)</label>
+                  <div class="image-upload-row">
+                    <img id="sf-image-preview" src="assets/images/offer-december.jpg" alt="معاينة السلايد" class="pf-preview-img" />
+                    <div class="image-upload-inputs">
+                      <label class="file-upload-btn">
+                        <input type="file" id="sf-image-file" accept="image/*" hidden />
+                        <span>رفع صورة من الجهاز</span>
+                      </label>
+                      <input type="text" id="sf-image-url" dir="ltr" placeholder="أو الصق رابط الصورة أو المسار..." />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="sf-price-now">السعر الحالي (اختياري)</label>
+                    <input type="text" id="sf-price-now" placeholder="35,000 د.ع" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sf-price-old">السعر قبل الخصم</label>
+                    <input type="text" id="sf-price-old" placeholder="50,000 د.ع" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sf-price-save">شارة التوفير / ملاحظة</label>
+                    <input type="text" id="sf-price-save" placeholder="وفر 15,000 د.ع" />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="sf-cta-label">نص الزر الرئيسي</label>
+                    <input type="text" id="sf-cta-label" value="تسوق الآن" placeholder="اطلب العرض الآن" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sf-action-type">إجراء الزر الرئيسي</label>
+                    <select id="sf-action-type">
+                      <option value="filter">الانتقال إلى جميع العطور</option>
+                      <option value="packages">الانتقال إلى البكجات</option>
+                      <option value="splashes">الانتقال إلى السبلاشات</option>
+                      <option value="directOffer">طلب عرض مباشر بسعر محدد</option>
+                      <option value="product">فتح عطر أو بكج محدد</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2" id="sf-offer-price-group" hidden>
+                  <div class="form-group">
+                    <label for="sf-offer-title">اسم العرض في الطلب</label>
+                    <input type="text" id="sf-offer-title" placeholder="عرض شهر 12 (قطعتين)" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sf-offer-price">سعر العرض (د.ع)</label>
+                    <input type="number" id="sf-offer-price" min="0" step="500" placeholder="35000" />
+                  </div>
+                </div>
+
+                <div class="form-group" id="sf-product-select-group" hidden>
+                  <label for="sf-product-select">اختر العطر أو البكج المرتبط</label>
+                  <select id="sf-product-select"></select>
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" id="sf-xmas-only" />
+                  <span>يظهر هذا السلايد فقط عند تشغيل وضع الكريسماس ❄</span>
+                </label>
+
+                <div class="form-submit-row">
+                  <button type="submit" id="sf-submit-btn" class="btn btn-gold btn-lg">إضافة السلايد إلى الواجهة</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- قائمة السلايدات الحالية -->
+            <div class="admin-card admin-catalog-card">
+              <div class="admin-card-header">
+                <h3>السلايدات الحالية (<span id="admin-slides-count">0</span>)</h3>
+                <button type="button" id="restore-slides-btn" class="btn-text-muted">استعادة الافتراضي</button>
+              </div>
+              <div id="admin-slides-list" class="admin-products-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
