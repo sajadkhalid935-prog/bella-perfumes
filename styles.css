@@ -66,7 +66,7 @@ body {
     radial-gradient(circle at 86% 85%, rgba(190, 128, 25, 0.06), transparent 36%);
 }
 
-h1, h2, h3, .hero-title, .section-title, .brand-ar, .pm-title, .admin-welcome, .preloader-brand {
+h1, h2, h3, .hero-title, .section-title, .brand-ar, .pm-title, .preloader-brand {
   font-family: var(--font-display);
 }
 
@@ -3298,13 +3298,19 @@ body.christmas-mode .footer-credit-badge:hover .credit-six-hat {
 }
 
 .admin-welcome {
+  font-family: var(--font-main);
   font-size: clamp(1.02rem, 1.6vw, 1.28rem);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.55;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.admin-welcome .gold-gradient-text {
+  display: inline-block;
+  padding-bottom: 4px;
 }
 
 .engineer-oil-badge {
