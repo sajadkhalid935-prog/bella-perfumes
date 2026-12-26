@@ -351,7 +351,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3c. Halloween Mode Engine (Mystical Violet/Pumpkin Garland, Bats & Embers)
+     3c. Halloween Mode Engine — Couture High-DPI Gothic Atmosphere
      ------------------------------------------------------------------------ */
   function buildHalloweenGarland() {
     const garland = $('halloween-garland');
@@ -363,7 +363,8 @@
       const cls = classes[i % classes.length];
       const delay = ((i * 0.33) % 2.5).toFixed(2) + 's';
       const dur = (2.1 + (i % 4) * 0.42).toFixed(2) + 's';
-      html += '<span class="garland-bulb hw-bulb ' + cls + '" style="--tw-delay:' + delay + ';--tw-dur:' + dur + ';"></span>';
+      const sway = (3.4 + (i % 5) * 0.48).toFixed(2) + 's';
+      html += '<span class="garland-bulb hw-bulb ' + cls + '" style="--tw-delay:' + delay + ';--tw-dur:' + dur + ';--sway-dur:' + sway + ';"></span>';
     }
     garland.innerHTML = html;
   }
@@ -373,39 +374,61 @@
     let ctx = null;
     let embers = [];
     let bats = [];
+    let fogOrbs = [];
     let rafId = null;
     let running = false;
     let width = 0;
     let height = 0;
 
     function createEmber(startBottom) {
-      const palette = ['#ff7a18', '#ff9d3b', '#a855f7', '#ecc880'];
+      const palette = [
+        { core: '#fff5dc', mid: '#ff8a24', outer: 'rgba(255, 114, 24, 0)' },
+        { core: '#f8ebff', mid: '#b86bff', outer: 'rgba(168, 85, 247, 0)' },
+        { core: '#fff9e6', mid: '#ecc880', outer: 'rgba(205, 149, 52, 0)' }
+      ];
+      const swatch = palette[Math.floor(Math.random() * palette.length)];
       return {
         x: Math.random() * width,
         y: startBottom ? height + Math.random() * 40 : Math.random() * height,
-        r: 1.4 + Math.random() * 2.8,
-        vy: 0.35 + Math.random() * 0.85,
-        vx: (Math.random() - 0.5) * 0.34,
+        r: 2.2 + Math.random() * 3.6,
+        vy: 0.28 + Math.random() * 0.72,
+        vx: (Math.random() - 0.5) * 0.3,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.012 + Math.random() * 0.02,
-        opacity: 0.4 + Math.random() * 0.55,
-        color: palette[Math.floor(Math.random() * palette.length)]
+        speed: 0.014 + Math.random() * 0.022,
+        opacity: 0.5 + Math.random() * 0.48,
+        swatch: swatch,
+        isStar: Math.random() < 0.36,
+        rot: Math.random() * Math.PI
+      };
+    }
+
+    function createFogOrb() {
+      const isViolet = Math.random() < 0.55;
+      return {
+        x: Math.random() < 0.5 ? Math.random() * width * 0.28 : width * 0.72 + Math.random() * width * 0.28,
+        y: Math.random() * height,
+        r: 140 + Math.random() * 140,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: (Math.random() - 0.5) * 0.1,
+        color: isViolet ? 'rgba(124, 58, 237, 0.055)' : 'rgba(255, 122, 24, 0.045)'
       };
     }
 
     function createBat() {
       const fromLeft = Math.random() < 0.5;
-      const scale = 0.55 + Math.random() * 0.65;
+      const far = Math.random() < 0.42;
+      const scale = far ? (0.42 + Math.random() * 0.26) : (0.72 + Math.random() * 0.52);
       return {
-        x: fromLeft ? -40 - Math.random() * 140 : width + 40 + Math.random() * 140,
-        y: 70 + Math.random() * Math.max(180, height * 0.68),
-        vx: (fromLeft ? 1 : -1) * (0.75 + Math.random() * 0.9),
-        vyBase: (Math.random() - 0.5) * 0.18,
+        x: fromLeft ? -55 - Math.random() * 160 : width + 55 + Math.random() * 160,
+        y: 80 + Math.random() * Math.max(180, height * 0.65),
+        vx: (fromLeft ? 1 : -1) * (far ? (0.55 + Math.random() * 0.45) : (0.95 + Math.random() * 0.85)),
+        vyBase: (Math.random() - 0.5) * 0.16,
         flapPhase: Math.random() * Math.PI * 2,
-        flapSpeed: 0.14 + Math.random() * 0.08,
+        flapSpeed: far ? (0.11 + Math.random() * 0.05) : (0.15 + Math.random() * 0.07),
         bobPhase: Math.random() * Math.PI * 2,
         scale: scale,
-        opacity: 0.34 + Math.random() * 0.34
+        far: far,
+        opacity: far ? (0.28 + Math.random() * 0.18) : (0.58 + Math.random() * 0.3)
       };
     }
 
@@ -418,62 +441,116 @@
       canvas.height = Math.round(height * dpr);
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const emberTarget = width < 600 ? 14 : 28;
-      const batTarget = width < 600 ? 4 : 8;
+      const emberTarget = width < 600 ? 18 : 38;
+      const batTarget = width < 600 ? 5 : 10;
+      const fogTarget = width < 600 ? 2 : 4;
 
       while (embers.length < emberTarget) embers.push(createEmber(false));
       if (embers.length > emberTarget) embers.length = emberTarget;
 
       while (bats.length < batTarget) bats.push(createBat());
       if (bats.length > batTarget) bats.length = batTarget;
+
+      while (fogOrbs.length < fogTarget) fogOrbs.push(createFogOrb());
+      if (fogOrbs.length > fogTarget) fogOrbs.length = fogTarget;
+    }
+
+    function drawEmber(e) {
+      const pulse = 0.62 + 0.38 * Math.sin(e.phase * 1.9);
+      const alpha = e.opacity * pulse;
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.globalAlpha = alpha;
+
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, e.r * 2.8);
+      grad.addColorStop(0, e.swatch.core);
+      grad.addColorStop(0.32, e.swatch.mid);
+      grad.addColorStop(1, e.swatch.outer);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (e.isStar) {
+        ctx.rotate(e.rot + e.phase * 0.4);
+        ctx.fillStyle = e.swatch.core;
+        const arm = e.r * 1.65;
+        const waist = e.r * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(0, -arm);
+        ctx.quadraticCurveTo(waist, -waist, arm, 0);
+        ctx.quadraticCurveTo(waist, waist, 0, arm);
+        ctx.quadraticCurveTo(-waist, waist, -arm, 0);
+        ctx.quadraticCurveTo(-waist, -waist, 0, -arm);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     function drawBat(b) {
-      const flap = Math.sin(b.flapPhase) * 9;
+      const f = Math.sin(b.flapPhase);
+      const lift = f * 12;
+      const tip = f * 16;
+      const bank = Math.cos(b.bobPhase) * 0.08 * (b.vx > 0 ? 1 : -1);
+
       ctx.save();
       ctx.translate(b.x, b.y);
+      ctx.rotate(bank);
       ctx.scale(b.scale, b.scale);
       ctx.globalAlpha = b.opacity;
-      ctx.fillStyle = '#1b0f2a';
-      ctx.strokeStyle = 'rgba(255, 122, 24, 0.55)';
-      ctx.lineWidth = 0.85;
+
+      const wingGrad = ctx.createLinearGradient(0, -14, 0, 10);
+      wingGrad.addColorStop(0, b.far ? '#231336' : '#31164d');
+      wingGrad.addColorStop(1, '#09040f');
+      ctx.fillStyle = wingGrad;
+      ctx.strokeStyle = b.far ? 'rgba(184, 107, 255, 0.32)' : 'rgba(255, 146, 48, 0.62)';
+      ctx.lineWidth = b.far ? 0.7 : 0.95;
 
       ctx.beginPath();
-      // Left wing
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-11, -10 - flap, -24, -2 - flap * 0.65);
-      ctx.quadraticCurveTo(-16, 4 - flap * 0.25, -12, 6);
-      ctx.quadraticCurveTo(-6, 2, -3, 5);
-      // Tail
-      ctx.lineTo(0, 8);
-      ctx.lineTo(3, 5);
-      // Right wing
-      ctx.quadraticCurveTo(6, 2, 12, 6);
-      ctx.quadraticCurveTo(16, 4 - flap * 0.25, 24, -2 - flap * 0.65);
-      ctx.quadraticCurveTo(11, -10 - flap, 0, 0);
+      // Left sculpted scalloped wing
+      ctx.moveTo(-2, -1);
+      ctx.bezierCurveTo(-10, -14 - lift * 0.8, -20, -12 - tip * 0.85, -31, -2 - tip);
+      ctx.quadraticCurveTo(-22, 1 - lift * 0.4, -19, 7 - lift * 0.2);
+      ctx.quadraticCurveTo(-13, 2, -10, 8);
+      ctx.quadraticCurveTo(-6, 3, -3, 7);
+      // Tail point
+      ctx.lineTo(0, 11);
+      // Right sculpted scalloped wing
+      ctx.lineTo(3, 7);
+      ctx.quadraticCurveTo(6, 3, 10, 8);
+      ctx.quadraticCurveTo(13, 2, 19, 7 - lift * 0.2);
+      ctx.quadraticCurveTo(22, 1 - lift * 0.4, 31, -2 - tip);
+      ctx.bezierCurveTo(20, -12 - tip * 0.85, 10, -14 - lift * 0.8, 2, -1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Tiny ears & body
+      // Head & sleek pointed ears
+      ctx.fillStyle = '#12081c';
       ctx.beginPath();
-      ctx.arc(0, -1, 3.2, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 3.6, 5.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(-2.5, -3);
-      ctx.lineTo(-1.2, -7.2);
-      ctx.lineTo(0, -3.5);
-      ctx.lineTo(1.2, -7.2);
-      ctx.lineTo(2.5, -3);
+      ctx.moveTo(-3.2, -2.5);
+      ctx.lineTo(-1.8, -8.5);
+      ctx.lineTo(-0.2, -3.8);
+      ctx.lineTo(0.2, -3.8);
+      ctx.lineTo(1.8, -8.5);
+      ctx.lineTo(3.2, -2.5);
+      ctx.closePath();
       ctx.fill();
 
-      // Tiny glowing amber eyes
-      ctx.fillStyle = '#ff9f43';
-      ctx.globalAlpha = Math.min(1, b.opacity + 0.35);
-      ctx.beginPath();
-      ctx.arc(-1.1, -1.3, 0.75, 0, Math.PI * 2);
-      ctx.arc(1.1, -1.3, 0.75, 0, Math.PI * 2);
-      ctx.fill();
+      // Crisp warm ember eyes on foreground bats
+      if (!b.far) {
+        ctx.fillStyle = '#ffb347';
+        ctx.shadowColor = '#ff7a18';
+        ctx.shadowBlur = 5;
+        ctx.beginPath();
+        ctx.arc(-1.25, -2.2, 0.85, 0, Math.PI * 2);
+        ctx.arc(1.25, -2.2, 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -485,44 +562,57 @@
       }
       ctx.clearRect(0, 0, width, height);
 
-      // Rising glowing embers
+      // Soft ambient edge fog orbs
+      for (let i = 0; i < fogOrbs.length; i++) {
+        const f = fogOrbs[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        if (f.x < -f.r) f.x = width + f.r;
+        else if (f.x > width + f.r) f.x = -f.r;
+        if (f.y < -f.r) f.y = height + f.r;
+        else if (f.y > height + f.r) f.y = -f.r;
+
+        const fg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        fg.addColorStop(0, f.color);
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Far bats first for depth layering
+      for (let i = 0; i < bats.length; i++) {
+        const b = bats[i];
+        b.flapPhase += b.flapSpeed;
+        b.bobPhase += 0.028;
+        b.x += b.vx;
+        b.y += b.vyBase + Math.sin(b.bobPhase) * 0.5;
+        if ((b.vx > 0 && b.x > width + 75) || (b.vx < 0 && b.x < -75)) {
+          bats[i] = createBat();
+        } else if (b.far) {
+          drawBat(b);
+        }
+      }
+
+      // Rising glowing embers & starlight glints
       for (let i = 0; i < embers.length; i++) {
         const e = embers[i];
         e.phase += e.speed;
         e.y -= e.vy;
-        e.x += e.vx + Math.sin(e.phase) * 0.32;
-        if (e.y < -18) {
-          e.y = height + 14;
+        e.x += e.vx + Math.sin(e.phase) * 0.34;
+        if (e.y < -22) {
+          e.y = height + 16;
           e.x = Math.random() * width;
         }
-        if (e.x > width + 16) e.x = -12;
-        else if (e.x < -16) e.x = width + 12;
-
-        ctx.save();
-        ctx.globalAlpha = e.opacity * (0.65 + 0.35 * Math.sin(e.phase * 1.8));
-        ctx.shadowColor = e.color;
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = e.color;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        if (e.x > width + 18) e.x = -14;
+        else if (e.x < -18) e.x = width + 14;
+        drawEmber(e);
       }
 
-      // Gliding bats
+      // Foreground crisp bats
       for (let i = 0; i < bats.length; i++) {
-        const b = bats[i];
-        b.flapPhase += b.flapSpeed;
-        b.bobPhase += 0.03;
-        b.x += b.vx;
-        b.y += b.vyBase + Math.sin(b.bobPhase) * 0.55;
-
-        if ((b.vx > 0 && b.x > width + 60) || (b.vx < 0 && b.x < -60)) {
-          const fresh = createBat();
-          bats[i] = fresh;
-        } else {
-          drawBat(b);
-        }
+        if (!bats[i].far) drawBat(bats[i]);
       }
 
       rafId = requestAnimationFrame(frame);
