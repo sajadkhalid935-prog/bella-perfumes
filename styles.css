@@ -175,58 +175,66 @@ body.halloween-mode .intro-3d-stage {
   pointer-events: none;
 }
 
+.intro-bg-photo {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center 46%;
+  background-repeat: no-repeat;
+  background-image: url('assets/images/intro-bg-classic.jpg?v=20261226k');
+  opacity: 0.90;
+  filter: saturate(1.06) contrast(1.04);
+  animation: introBgDrift 22s ease-in-out infinite alternate;
+  transition: opacity 0.45s ease;
+}
+
+body.christmas-mode .intro-bg-photo {
+  background-image: url('assets/images/intro-bg-christmas.jpg?v=20261226k');
+  opacity: 0.92;
+}
+
+body.halloween-mode .intro-bg-photo {
+  background-image: url('assets/images/intro-bg-halloween.jpg?v=20261226k');
+  opacity: 0.92;
+  background-position: center 36%;
+}
+
+@keyframes introBgDrift {
+  from { transform: scale(1.0) translate3d(0, 0, 0); }
+  to { transform: scale(1.05) translate3d(0, -1.2%, 0); }
+}
+
 .intro-bg-aura {
   position: absolute;
-  inset: -12%;
+  inset: -10%;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   background:
-    radial-gradient(ellipse 52% 48% at 50% 48%, rgba(205, 149, 52, 0.24), transparent 64%),
-    radial-gradient(circle at 18% 22%, rgba(236, 200, 128, 0.08), transparent 40%),
-    radial-gradient(circle at 84% 78%, rgba(190, 128, 25, 0.08), transparent 42%);
+    radial-gradient(ellipse 46% 42% at 50% 48%, rgba(205, 149, 52, 0.16), transparent 64%);
   animation: introAuraPulse 7s ease-in-out infinite alternate;
 }
 
 body.christmas-mode .intro-bg-aura {
   background:
-    radial-gradient(ellipse 54% 48% at 50% 46%, rgba(236, 200, 128, 0.20), transparent 58%),
-    radial-gradient(circle at 22% 28%, rgba(183, 28, 43, 0.34), transparent 48%),
-    radial-gradient(circle at 82% 72%, rgba(159, 18, 57, 0.28), transparent 46%),
-    radial-gradient(circle at 50% 88%, rgba(205, 149, 52, 0.14), transparent 45%);
+    radial-gradient(ellipse 48% 42% at 50% 46%, rgba(236, 200, 128, 0.15), transparent 60%),
+    radial-gradient(ellipse 68% 58% at 50% 52%, rgba(92, 12, 24, 0.22), transparent 72%);
 }
 
 body.halloween-mode .intro-bg-aura {
   background:
-    radial-gradient(ellipse 56% 48% at 50% 46%, rgba(168, 85, 247, 0.28), transparent 60%),
-    radial-gradient(circle at 24% 76%, rgba(255, 110, 20, 0.22), transparent 46%),
-    radial-gradient(circle at 80% 24%, rgba(124, 58, 237, 0.24), transparent 44%),
-    radial-gradient(circle at 50% 88%, rgba(255, 122, 24, 0.16), transparent 42%);
+    radial-gradient(ellipse 52% 46% at 50% 44%, rgba(168, 85, 247, 0.12), transparent 62%),
+    radial-gradient(circle at 50% 82%, rgba(255, 122, 24, 0.08), transparent 44%);
 }
 
 @keyframes introAuraPulse {
-  from { transform: scale(1); opacity: 0.88; }
-  to { transform: scale(1.06); opacity: 1; }
+  from { transform: scale(1); opacity: 0.85; }
+  to { transform: scale(1.05); opacity: 1; }
 }
 
 .intro-bg-moon {
   display: none;
-  position: absolute;
-  top: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(190px, 32vw, 310px);
-  height: clamp(190px, 32vw, 310px);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(circle at 40% 38%, rgba(255, 245, 221, 0.92) 0%, rgba(255, 213, 149, 0.52) 28%, rgba(255, 146, 52, 0.16) 54%, transparent 72%);
-  box-shadow: 0 0 120px rgba(255, 160, 64, 0.24), 0 0 200px rgba(168, 85, 247, 0.24);
-  filter: blur(2px);
-  opacity: 0.44;
-}
-
-body.halloween-mode .intro-bg-moon {
-  display: block;
 }
 
 .intro-bg-vignette {
@@ -234,7 +242,9 @@ body.halloween-mode .intro-bg-moon {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(circle at center, transparent 44%, rgba(0, 0, 0, 0.72) 100%);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0%, transparent 24%, transparent 74%, rgba(0, 0, 0, 0.68) 100%),
+    radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.52) 100%);
 }
 
 .intro-3d-canvas {
