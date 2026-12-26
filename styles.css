@@ -4173,16 +4173,16 @@ body.halloween-mode .preloader-hw-note {
   display: block;
 }
 
-/* Couture Navbar Witch Hat */
+/* Couture Navbar Witch Hat — Refined & Compact */
 .hw-witch-hat {
   display: none;
   position: absolute;
-  top: -19px;
-  right: -11px;
-  width: 40px;
-  height: 34px;
+  top: -14px;
+  right: -8px;
+  width: 32px;
+  height: 27px;
   transform: rotate(12deg);
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 10px rgba(255, 130, 28, 0.42));
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 6px rgba(255, 130, 28, 0.36));
   pointer-events: none;
   z-index: 2;
   animation: witchHatFloat 3.4s ease-in-out infinite;
@@ -4197,19 +4197,19 @@ body.halloween-mode .hw-witch-hat {
   50% { transform: rotate(7deg) translateY(-2.5px); }
 }
 
-/* Vintage Lantern Garland */
+/* Vintage Lantern Garland — Delicate Mini Lanterns */
 .halloween-garland {
   display: none;
   position: fixed;
   top: var(--nav-h);
   inset-inline: 0;
-  height: 34px;
+  height: 22px;
   pointer-events: none;
   z-index: 985;
   justify-content: space-around;
   align-items: flex-start;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(11, 5, 18, 0.62) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(11, 5, 18, 0.5) 0%, transparent 100%);
 }
 
 body.halloween-mode .halloween-garland {
@@ -4219,19 +4219,19 @@ body.halloween-mode .halloween-garland {
 .halloween-garland::before {
   content: '';
   position: absolute;
-  top: 4px;
+  top: 2px;
   inset-inline: -2%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(184, 107, 255, 0.5), rgba(255, 148, 56, 0.72), rgba(184, 107, 255, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgba(184, 107, 255, 0.4), rgba(255, 148, 56, 0.58), rgba(184, 107, 255, 0.4), transparent);
 }
 
 .hw-bulb {
   position: relative;
-  width: 8px;
-  height: 13px;
-  margin-top: 8px;
-  border-radius: 3px 3px 50% 50%;
-  transform-origin: 50% -4px;
+  width: 5.5px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 2.5px 2.5px 50% 50%;
+  transform-origin: 50% -3px;
   animation: twinkleBulb var(--tw-dur, 2.6s) ease-in-out infinite, hwLanternSway var(--sway-dur, 4.2s) ease-in-out infinite;
   animation-delay: var(--tw-delay, 0s);
 }
@@ -4239,60 +4239,60 @@ body.halloween-mode .halloween-garland {
 .hw-bulb::before {
   content: '';
   position: absolute;
-  top: -5px;
+  top: -3.5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 6px;
-  height: 4px;
-  border-radius: 2px 2px 0 0;
+  width: 4.5px;
+  height: 3px;
+  border-radius: 1.5px 1.5px 0 0;
   background: linear-gradient(180deg, #ecc880, #3a2414);
 }
 
 @keyframes hwLanternSway {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
 }
 
 .hw-bulb.bulb-pumpkin {
   background: radial-gradient(circle at 50% 35%, #ffe6ad 0%, #ff821c 58%, #b3380b 100%);
-  box-shadow: 0 0 14px 3px rgba(255, 122, 24, 0.85), 0 0 28px rgba(255, 122, 24, 0.35);
+  box-shadow: 0 0 8px 1.5px rgba(255, 122, 24, 0.72);
 }
 
 .hw-bulb.bulb-violet {
   background: radial-gradient(circle at 50% 35%, #f5e6ff 0%, #b86bff 58%, #6520b8 100%);
-  box-shadow: 0 0 14px 3px rgba(168, 85, 247, 0.85), 0 0 28px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 8px 1.5px rgba(168, 85, 247, 0.72);
 }
 
 .hw-bulb.bulb-ember {
   background: radial-gradient(circle at 50% 35%, #fff5d6 0%, #cd9534 62%, #7d4e08 100%);
-  box-shadow: 0 0 12px 2.5px rgba(205, 149, 52, 0.8);
+  box-shadow: 0 0 7px 1.5px rgba(205, 149, 52, 0.68);
 }
 
 .hw-bulb.bulb-moon {
   background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e9d5ff 64%, #9c72c9 100%);
-  box-shadow: 0 0 12px 2.5px rgba(233, 213, 255, 0.78);
+  box-shadow: 0 0 7px 1.5px rgba(233, 213, 255, 0.66);
 }
 
-/* Gothic Luxury Ribbon inside Hero */
+/* Gothic Luxury Ribbon inside Hero — Sleek & Slim */
 .halloween-ribbon {
   display: none;
   position: relative;
   z-index: 7;
   width: 100%;
-  margin-top: 22px;
-  padding: 8px 16px;
+  margin-top: 14px;
+  padding: 5px 14px;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #fff3e2;
-  background: linear-gradient(90deg, rgba(46, 14, 82, 0.78) 0%, rgba(168, 62, 16, 0.42) 30%, rgba(255, 132, 32, 0.34) 50%, rgba(168, 62, 16, 0.42) 70%, rgba(46, 14, 82, 0.78) 100%);
+  background: linear-gradient(90deg, rgba(46, 14, 82, 0.74) 0%, rgba(168, 62, 16, 0.36) 30%, rgba(255, 132, 32, 0.28) 50%, rgba(168, 62, 16, 0.36) 70%, rgba(46, 14, 82, 0.74) 100%);
   background-size: 200% 100%;
-  border-top: 1px solid rgba(255, 164, 78, 0.48);
-  border-bottom: 1px solid rgba(184, 107, 255, 0.44);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
-  box-shadow: 0 6px 26px rgba(108, 43, 217, 0.2);
+  border-top: 1px solid rgba(255, 164, 78, 0.4);
+  border-bottom: 1px solid rgba(184, 107, 255, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 4px 18px rgba(108, 43, 217, 0.16);
   animation: creditShimmerBg 8s ease-in-out infinite;
 }
 
@@ -4330,24 +4330,24 @@ body.halloween-mode .hw-hero-scene {
 .hw-moon {
   position: absolute;
   left: 7%;
-  top: 108px;
-  width: 158px;
-  height: 158px;
-  opacity: 0.88;
+  top: 96px;
+  width: 120px;
+  height: 120px;
+  opacity: 0.72;
   animation: hwMoonPulse 5.5s ease-in-out infinite;
 }
 
 @keyframes hwMoonPulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 28px rgba(255, 136, 36, 0.32)); }
-  50% { transform: scale(1.04); filter: drop-shadow(0 0 46px rgba(255, 152, 54, 0.52)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(255, 136, 36, 0.26)); }
+  50% { transform: scale(1.03); filter: drop-shadow(0 0 30px rgba(255, 152, 54, 0.4)); }
 }
 
 .hw-web {
   position: absolute;
-  top: 64px;
-  width: 196px;
-  height: 196px;
-  opacity: 0.34;
+  top: 58px;
+  width: 144px;
+  height: 144px;
+  opacity: 0.26;
 }
 
 .hw-web-right {
@@ -4363,10 +4363,10 @@ body.halloween-mode .hw-hero-scene {
   bottom: -18px;
   left: -15%;
   width: 130%;
-  height: 120px;
+  height: 82px;
   border-radius: 50%;
-  filter: blur(28px);
-  opacity: 0.36;
+  filter: blur(26px);
+  opacity: 0.24;
   pointer-events: none;
 }
 
@@ -4418,30 +4418,30 @@ body.halloween-mode .bottle-stage::after {
   position: absolute;
   top: 0;
   right: 0;
-  width: 78px;
-  height: 78px;
+  width: 56px;
+  height: 56px;
   background-repeat: no-repeat;
   background-size: contain;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='none'%3E%3Cg stroke='%23ecc880' stroke-opacity='0.34' stroke-width='0.9'%3E%3Cline x1='80' y1='0' x2='8' y2='0'/%3E%3Cline x1='80' y1='0' x2='20' y2='32'/%3E%3Cline x1='80' y1='0' x2='44' y2='60'/%3E%3Cline x1='80' y1='0' x2='80' y2='74'/%3E%3Cpath d='M58 0 Q60 12 66 20 Q72 24 80 26'/%3E%3Cpath d='M36 0 Q40 20 52 34 Q64 42 80 46'/%3E%3Cpath d='M16 0 Q22 30 40 48 Q58 60 80 64'/%3E%3C/g%3E%3Ccircle cx='52' cy='34' r='1.3' fill='%23ffcf82' fill-opacity='0.65'/%3E%3C/svg%3E");
-  opacity: 0.85;
+  opacity: 0.62;
   pointer-events: none;
   z-index: 2;
 }
 
 /* Mystical Click Ripples, Sparkles & Spray Mist in Halloween Mode */
 body.halloween-mode .click-ripple {
-  border-color: rgba(255, 146, 48, 0.86);
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.65), inset 0 0 12px rgba(255, 130, 28, 0.35);
+  border-color: rgba(255, 146, 48, 0.78);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5), inset 0 0 8px rgba(255, 130, 28, 0.25);
 }
 
 .click-sparkle.is-halloween {
   background: radial-gradient(circle, #fff5dc 0%, #ff7a18 52%, rgba(255, 122, 24, 0) 100%);
-  box-shadow: 0 0 14px rgba(255, 122, 24, 0.96);
+  box-shadow: 0 0 8px rgba(255, 122, 24, 0.85);
 }
 
 .click-sparkle.is-halloween-violet {
   background: radial-gradient(circle, #f8ecff 0%, #b86bff 52%, rgba(168, 85, 247, 0) 100%);
-  box-shadow: 0 0 14px rgba(184, 107, 255, 0.96);
+  box-shadow: 0 0 8px rgba(184, 107, 255, 0.85);
 }
 
 body.halloween-mode .mist-cloud {
@@ -4981,20 +4981,25 @@ body.halloween-mode .footer-credit-badge:hover .credit-six-witch-hat {
   }
   .christmas-garland,
   .halloween-garland {
-    height: 26px;
+    height: 18px;
+  }
+  .halloween-ribbon {
+    font-size: 0.72rem;
+    padding: 5px 10px;
+    margin-top: 12px;
   }
   .hw-moon {
-    width: 96px;
-    height: 96px;
+    width: 72px;
+    height: 72px;
     left: 14px;
-    top: 76px;
-    opacity: 0.52;
+    top: 72px;
+    opacity: 0.4;
   }
   .hw-web {
-    width: 112px;
-    height: 112px;
-    top: 66px;
-    opacity: 0.24;
+    width: 86px;
+    height: 86px;
+    top: 62px;
+    opacity: 0.18;
   }
   .xmas-santa-hat {
     width: 24px;
@@ -5003,10 +5008,10 @@ body.halloween-mode .footer-credit-badge:hover .credit-six-witch-hat {
     right: -5px;
   }
   .hw-witch-hat {
-    width: 31px;
-    height: 27px;
-    top: -14px;
-    right: -7px;
+    width: 26px;
+    height: 22px;
+    top: -11px;
+    right: -5px;
   }
   .admin-theme-control-card {
     padding: 14px 16px;

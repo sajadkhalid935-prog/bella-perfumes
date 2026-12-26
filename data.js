@@ -87,7 +87,6 @@
     { id: 'men', label: 'عطور رجالية' },
     { id: 'women', label: 'عطور نسائية' },
     { id: 'unisex', label: 'للجنسين' },
-    { id: 'splashes', label: 'السبلاشات' },
     { id: 'packages', label: 'البكجات' }
   ];
 
@@ -95,7 +94,6 @@
     men: 'رجالي',
     women: 'نسائي',
     unisex: 'للجنسين',
-    splashes: 'سبلاش',
     packages: 'بكج فاخر'
   };
 

@@ -390,14 +390,14 @@
       return {
         x: Math.random() * width,
         y: startBottom ? height + Math.random() * 40 : Math.random() * height,
-        r: 2.2 + Math.random() * 3.6,
-        vy: 0.28 + Math.random() * 0.72,
-        vx: (Math.random() - 0.5) * 0.3,
+        r: 0.9 + Math.random() * 1.4,
+        vy: 0.24 + Math.random() * 0.56,
+        vx: (Math.random() - 0.5) * 0.24,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.014 + Math.random() * 0.022,
-        opacity: 0.5 + Math.random() * 0.48,
+        speed: 0.012 + Math.random() * 0.018,
+        opacity: 0.35 + Math.random() * 0.37,
         swatch: swatch,
-        isStar: Math.random() < 0.36,
+        isStar: Math.random() < 0.42,
         rot: Math.random() * Math.PI
       };
     }
@@ -405,30 +405,30 @@
     function createFogOrb() {
       const isViolet = Math.random() < 0.55;
       return {
-        x: Math.random() < 0.5 ? Math.random() * width * 0.28 : width * 0.72 + Math.random() * width * 0.28,
+        x: Math.random() < 0.5 ? Math.random() * width * 0.26 : width * 0.74 + Math.random() * width * 0.26,
         y: Math.random() * height,
-        r: 140 + Math.random() * 140,
-        vx: (Math.random() - 0.5) * 0.14,
-        vy: (Math.random() - 0.5) * 0.1,
-        color: isViolet ? 'rgba(124, 58, 237, 0.055)' : 'rgba(255, 122, 24, 0.045)'
+        r: 90 + Math.random() * 60,
+        vx: (Math.random() - 0.5) * 0.11,
+        vy: (Math.random() - 0.5) * 0.08,
+        color: isViolet ? 'rgba(124, 58, 237, 0.035)' : 'rgba(255, 122, 24, 0.028)'
       };
     }
 
     function createBat() {
       const fromLeft = Math.random() < 0.5;
-      const far = Math.random() < 0.42;
-      const scale = far ? (0.42 + Math.random() * 0.26) : (0.72 + Math.random() * 0.52);
+      const far = Math.random() < 0.44;
+      const scale = far ? (0.24 + Math.random() * 0.14) : (0.42 + Math.random() * 0.22);
       return {
-        x: fromLeft ? -55 - Math.random() * 160 : width + 55 + Math.random() * 160,
+        x: fromLeft ? -40 - Math.random() * 140 : width + 40 + Math.random() * 140,
         y: 80 + Math.random() * Math.max(180, height * 0.65),
-        vx: (fromLeft ? 1 : -1) * (far ? (0.55 + Math.random() * 0.45) : (0.95 + Math.random() * 0.85)),
-        vyBase: (Math.random() - 0.5) * 0.16,
+        vx: (fromLeft ? 1 : -1) * (far ? (0.48 + Math.random() * 0.38) : (0.78 + Math.random() * 0.65)),
+        vyBase: (Math.random() - 0.5) * 0.14,
         flapPhase: Math.random() * Math.PI * 2,
-        flapSpeed: far ? (0.11 + Math.random() * 0.05) : (0.15 + Math.random() * 0.07),
+        flapSpeed: far ? (0.11 + Math.random() * 0.04) : (0.14 + Math.random() * 0.06),
         bobPhase: Math.random() * Math.PI * 2,
         scale: scale,
         far: far,
-        opacity: far ? (0.28 + Math.random() * 0.18) : (0.58 + Math.random() * 0.3)
+        opacity: far ? (0.2 + Math.random() * 0.14) : (0.44 + Math.random() * 0.22)
       };
     }
 
@@ -441,9 +441,9 @@
       canvas.height = Math.round(height * dpr);
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const emberTarget = width < 600 ? 18 : 38;
-      const batTarget = width < 600 ? 5 : 10;
-      const fogTarget = width < 600 ? 2 : 4;
+      const emberTarget = width < 600 ? 14 : 28;
+      const batTarget = width < 600 ? 4 : 7;
+      const fogTarget = width < 600 ? 2 : 3;
 
       while (embers.length < emberTarget) embers.push(createEmber(false));
       if (embers.length > emberTarget) embers.length = emberTarget;
@@ -462,20 +462,20 @@
       ctx.translate(e.x, e.y);
       ctx.globalAlpha = alpha;
 
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, e.r * 2.8);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, e.r * 2.1);
       grad.addColorStop(0, e.swatch.core);
-      grad.addColorStop(0.32, e.swatch.mid);
+      grad.addColorStop(0.35, e.swatch.mid);
       grad.addColorStop(1, e.swatch.outer);
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, e.r * 2.8, 0, Math.PI * 2);
+      ctx.arc(0, 0, e.r * 2.1, 0, Math.PI * 2);
       ctx.fill();
 
       if (e.isStar) {
         ctx.rotate(e.rot + e.phase * 0.4);
         ctx.fillStyle = e.swatch.core;
-        const arm = e.r * 1.65;
-        const waist = e.r * 0.28;
+        const arm = e.r * 1.45;
+        const waist = e.r * 0.24;
         ctx.beginPath();
         ctx.moveTo(0, -arm);
         ctx.quadraticCurveTo(waist, -waist, arm, 0);
@@ -504,7 +504,7 @@
       wingGrad.addColorStop(0, b.far ? '#231336' : '#31164d');
       wingGrad.addColorStop(1, '#09040f');
       ctx.fillStyle = wingGrad;
-      ctx.strokeStyle = b.far ? 'rgba(184, 107, 255, 0.32)' : 'rgba(255, 146, 48, 0.62)';
+      ctx.strokeStyle = b.far ? 'rgba(184, 107, 255, 0.28)' : 'rgba(255, 162, 74, 0.52)';
       ctx.lineWidth = b.far ? 0.7 : 0.95;
 
       ctx.beginPath();
@@ -1053,9 +1053,7 @@
       if (empty) {
         const emptyMsg = empty.querySelector('p');
         if (emptyMsg) {
-          emptyMsg.textContent = (state.activeCategory === 'splashes' && !state.searchQuery.trim())
-            ? 'قسم السبلاشات جاهز — سيتم إضافة تشكيلة السبلاشات الفاخرة قريباً، ويمكن للأدمن إضافتها مباشرةً من لوحة التحكم.'
-            : 'لم يتم العثور على عطور مطابقة لبحثك حالياً.';
+          emptyMsg.textContent = 'لم يتم العثور على عطور مطابقة لبحثك حالياً.';
         }
         empty.hidden = false;
       }
@@ -2700,7 +2698,6 @@
 
     let uiType = slide.actionType || 'filter';
     if (uiType === 'filter' && slide.actionTarget === 'packages') uiType = 'packages';
-    else if (uiType === 'filter' && slide.actionTarget === 'splashes') uiType = 'splashes';
     $('sf-action-type').value = uiType;
     $('sf-offer-title').value = slide.offerTitle || '';
     $('sf-offer-price').value = slide.offerPrice ? String(slide.offerPrice) : '';
@@ -2829,7 +2826,6 @@
       let offerPrice = 0;
 
       if (rawType === 'packages') { actionType = 'filter'; actionTarget = 'packages'; }
-      else if (rawType === 'splashes') { actionType = 'filter'; actionTarget = 'splashes'; }
       else if (rawType === 'directOffer') {
         actionType = 'directOffer';
         actionTarget = '';
