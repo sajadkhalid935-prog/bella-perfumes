@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261223e" />
+  <link rel="stylesheet" href="styles.css?v=20261226a" />
 </head>
 <body class="christmas-mode">
   <!-- شاشة التحميل الفاخرة -->
@@ -26,6 +26,7 @@
       <h1 class="preloader-brand">بيلا للعطور</h1>
       <p class="preloader-sub" dir="ltr">BELLA PERFUMES</p>
       <p id="preloader-xmas-note" class="preloader-xmas-note">❄ أجواء وعروض الكريسماس الملكية ❄</p>
+      <p id="preloader-hw-note" class="preloader-hw-note">🎃 أجواء الهالوين الفاخرة — سحر وغموض 🦇</p>
       <div class="preloader-badge">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span>ثبات يدوم 48 ساعة</span>
@@ -40,6 +41,9 @@
   <!-- طبقة تساقط ثلوج الكريسماس -->
   <canvas id="christmas-snow-canvas" class="christmas-snow-canvas" aria-hidden="true"></canvas>
 
+  <!-- طبقة أجواء الهالوين (خفافيش وشرارات اليقطين) -->
+  <canvas id="halloween-fx-canvas" class="halloween-fx-canvas" aria-hidden="true"></canvas>
+
   <!-- إشعارات فاخرة -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
@@ -53,6 +57,12 @@
             <path d="M8 38 C12 16, 30 6, 48 16 C52 18, 56 22, 57 27 L49 27 C46 21, 36 18, 29 22 C24 25, 22 31, 22 38 Z" fill="#b71c2b" stroke="#ecc880" stroke-width="1.6" stroke-linejoin="round"/>
             <path d="M4 37 C4 33, 8 31, 13 31 L43 31 C48 31, 51 34, 51 38 C51 42, 48 44, 43 44 L13 44 C8 44, 4 41, 4 37 Z" fill="#fff9ee" stroke="#ecc880" stroke-width="1.3"/>
             <circle cx="56" cy="30" r="6" fill="#fff9ee" stroke="#ecc880" stroke-width="1.3"/>
+          </svg>
+          <svg class="hw-witch-hat" viewBox="0 0 68 58" aria-hidden="true">
+            <ellipse cx="34" cy="44" rx="30" ry="9" fill="#181024" stroke="#ff7a18" stroke-width="1.8"/>
+            <path d="M18 42 L29 10 C31 4, 38 4, 43 12 L48 16 C43 16, 41 20, 42 26 L50 42 Z" fill="#140c20" stroke="#a855f7" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M20.5 34 Q34 39 47.5 34 L49 40 Q34 45 19 40 Z" fill="#ff7a18"/>
+            <rect x="30" y="34" width="9" height="7" rx="1.5" fill="none" stroke="#ecc880" stroke-width="1.8"/>
           </svg>
         </span>
         <div class="brand-text">
@@ -117,12 +127,19 @@
   <!-- شريط أضواء الزينة الاحتفالية للكريسماس -->
   <div id="christmas-garland" class="christmas-garland" aria-hidden="true"></div>
 
+  <!-- شريط أضواء الزينة الاحتفالية للهالوين -->
+  <div id="halloween-garland" class="halloween-garland" aria-hidden="true"></div>
+
   <main>
     <!-- السلايدر الرئيسي (Hero Slider) -->
     <section id="hero" class="hero-section" aria-label="العروض الرئيسية">
       <!-- شريط التهنئة الاحتفالي -->
       <div id="christmas-ribbon" class="christmas-ribbon" aria-label="أجواء الكريسماس">
         <span>❄ أجواء وعروض الكريسماس في بيلا للعطور ❄</span>
+      </div>
+      <!-- شريط أجواء الهالوين -->
+      <div id="halloween-ribbon" class="halloween-ribbon" aria-label="أجواء الهالوين">
+        <span>🎃 أجواء وعروض الهالوين الغامضة في بيلا للعطور 🦇</span>
       </div>
       <div class="hero-ambient" aria-hidden="true"></div>
       <div class="hero-slides" id="hero-slides" aria-live="polite">
@@ -275,6 +292,7 @@
           بدائل زيتية فاخرة لعطورك المفضلة، بثبات عالٍ يدوم حتى 48 ساعة. نجمع بين الفخامة، النقاء، والسعر المناسب مع خدمة التوصيل لجميع محافظات العراق.
         </p>
         <p class="footer-xmas-wish">❄ نتمنى لكم أعياداً سعيدة وأجواءً تفوح بالفخامة مع بيلا للعطور ❄</p>
+        <p class="footer-hw-wish">🎃 استمتع بأجواء الهالوين الغامضة بعطور تدوم 48 ساعة مع بيلا للعطور 🦇</p>
         <div class="footer-badges">
           <span class="mini-gold-badge">ثبات 48 ساعة</span>
           <span class="mini-gold-badge">الدفع عند الاستلام</span>
@@ -334,15 +352,17 @@
         <p>© <span id="current-year">2026</span> بيلا للعطور | BELLA PERFUMES — جميع الحقوق محفوظة.</p>
         <a href="https://www.instagram.com/6_dqr?cnvx=eHJvdnlmeW51dGRn&utm_source=qr" target="_blank" rel="noopener noreferrer" class="footer-credit-badge" aria-label="من تصميم وتعديل 6_dqr على إنستغرام">
           <span class="credit-snow" aria-hidden="true">❄</span>
+          <span class="credit-pumpkin" aria-hidden="true">🎃</span>
           <span class="credit-spark" aria-hidden="true">✦</span>
           <span class="credit-label">من تصميم وتعديل</span>
           <span class="credit-ig-pill">
             <svg class="credit-ig-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
             <span class="credit-handle" dir="ltr">
-              <span class="credit-six-wrap"><svg class="credit-six-hat" viewBox="0 0 44 36" aria-hidden="true"><path d="M7 24 C10 10, 22 4, 34 10 C37 12, 39 14, 40 18 L34 18 C32 14, 25 12, 20 14 C17 16, 15 20, 15 24 Z" fill="#c62032" stroke="#ecc880" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="22" width="30" height="6" rx="3" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/><circle cx="39" cy="19" r="4.2" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/></svg>6</span>_dqr
+              <span class="credit-six-wrap"><svg class="credit-six-hat" viewBox="0 0 44 36" aria-hidden="true"><path d="M7 24 C10 10, 22 4, 34 10 C37 12, 39 14, 40 18 L34 18 C32 14, 25 12, 20 14 C17 16, 15 20, 15 24 Z" fill="#c62032" stroke="#ecc880" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="22" width="30" height="6" rx="3" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/><circle cx="39" cy="19" r="4.2" fill="#fff9ee" stroke="#ecc880" stroke-width="1.1"/></svg><svg class="credit-six-witch-hat" viewBox="0 0 46 38" aria-hidden="true"><ellipse cx="23" cy="29" rx="20" ry="6" fill="#181024" stroke="#ff7a18" stroke-width="1.4"/><path d="M12 28 L19 6 C21 2, 26 2, 29 8 L33 11 C29 11, 28 14, 29 18 L34 28 Z" fill="#140c20" stroke="#a855f7" stroke-width="1.2" stroke-linejoin="round"/><path d="M14 23 Q23 26.5 32 23 L33 27 Q23 30 13 27 Z" fill="#ff7a18"/><rect x="20" y="23" width="6" height="4.5" rx="1" fill="none" stroke="#ecc880" stroke-width="1.3"/></svg>6</span>_dqr
             </span>
           </span>
           <span class="credit-spark credit-spark-alt" aria-hidden="true">✦</span>
+          <span class="credit-pumpkin credit-pumpkin-alt" aria-hidden="true">🎃</span>
           <span class="credit-snow credit-snow-alt" aria-hidden="true">❄</span>
         </a>
       </div>
@@ -639,24 +659,46 @@
       </header>
 
       <div class="admin-body">
-        <!-- بطاقة التحكم بوضع أجواء الكريسماس -->
-        <div class="admin-theme-control-card" aria-label="التحكم في وضع أجواء الكريسماس">
-          <div class="admin-theme-info">
-            <div class="admin-theme-icon" aria-hidden="true">❄</div>
-            <div>
-              <div class="admin-theme-title-row">
-                <h3>وضع أجواء الكريسماس</h3>
-                <span id="admin-xmas-status-badge" class="xmas-status-pill xmas-status-on">مُفعّل حالياً ❄</span>
+        <!-- بطاقتا التحكم بأجواء الكريسماس والهالوين -->
+        <div class="admin-themes-grid">
+          <div class="admin-theme-control-card" aria-label="التحكم في وضع أجواء الكريسماس">
+            <div class="admin-theme-info">
+              <div class="admin-theme-icon" aria-hidden="true">❄</div>
+              <div>
+                <div class="admin-theme-title-row">
+                  <h3>وضع أجواء الكريسماس</h3>
+                  <span id="admin-xmas-status-badge" class="xmas-status-pill xmas-status-on">مُفعّل حالياً ❄</span>
+                </div>
+                <p>تحكم بتفعيل أو إطفاء تساقط الثلوج، أضواء الزينة، قبعة الكريسماس، والتأثيرات الاحتفالية في كامل المتجر.</p>
               </div>
-              <p>تحكم بتفعيل أو إطفاء تساقط الثلوج، أضواء الزينة، قبعة الكريسماس، والتأثيرات الاحتفالية في كامل المتجر.</p>
+            </div>
+            <div class="admin-theme-controls">
+              <label class="luxury-switch" title="تشغيل أو إطفاء وضع الكريسماس">
+                <input type="checkbox" id="admin-christmas-toggle" checked aria-label="تفعيل وضع أجواء الكريسماس" />
+                <span class="switch-slider"></span>
+              </label>
+              <button type="button" id="admin-christmas-btn" class="btn btn-outline-gold btn-sm">إطفاء وضع الكريسماس</button>
             </div>
           </div>
-          <div class="admin-theme-controls">
-            <label class="luxury-switch" title="تشغيل أو إطفاء وضع الكريسماس">
-              <input type="checkbox" id="admin-christmas-toggle" checked aria-label="تفعيل وضع أجواء الكريسماس" />
-              <span class="switch-slider"></span>
-            </label>
-            <button type="button" id="admin-christmas-btn" class="btn btn-outline-gold btn-sm">إطفاء وضع الكريسماس</button>
+
+          <div class="admin-theme-control-card is-halloween-card" aria-label="التحكم في وضع أجواء الهالوين">
+            <div class="admin-theme-info">
+              <div class="admin-theme-icon is-hw" aria-hidden="true">🎃</div>
+              <div>
+                <div class="admin-theme-title-row">
+                  <h3>وضع أجواء الهالوين</h3>
+                  <span id="admin-hw-status-badge" class="xmas-status-pill xmas-status-off">مُطفأ — الوضع الكلاسيكي</span>
+                </div>
+                <p>تحكم بتفعيل أو إطفاء الخفافيش الطائرة، شرارات اليقطين، قبعة الساحرة، وأضواء الهالوين في كامل المتجر.</p>
+              </div>
+            </div>
+            <div class="admin-theme-controls">
+              <label class="luxury-switch is-hw" title="تشغيل أو إطفاء وضع الهالوين">
+                <input type="checkbox" id="admin-halloween-toggle" aria-label="تفعيل وضع أجواء الهالوين" />
+                <span class="switch-slider"></span>
+              </label>
+              <button type="button" id="admin-halloween-btn" class="btn btn-outline-gold btn-sm">تشغيل وضع الهالوين</button>
+            </div>
           </div>
         </div>
 
@@ -947,8 +989,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261223c"></script>
-  <script src="app.js?v=20261223c"></script>
-  <script type="module" src="cloud.js?v=20261223c"></script>
+  <script src="data.js?v=20261226a"></script>
+  <script src="app.js?v=20261226a"></script>
+  <script type="module" src="cloud.js?v=20261226a"></script>
 </body>
 </html>

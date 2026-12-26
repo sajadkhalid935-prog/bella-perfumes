@@ -133,7 +133,8 @@
       for (let i = 0; i < sparkleCount; i++) {
         const sp = document.createElement('span');
         const isSnow = state.settings && state.settings.christmasMode && i % 3 === 0;
-        sp.className = 'click-sparkle' + (isSnow ? ' is-snow' : '');
+        const isHw = state.settings && state.settings.halloweenMode && i % 2 === 0;
+        sp.className = 'click-sparkle' + (isSnow ? ' is-snow' : (isHw ? (i % 4 === 0 ? ' is-halloween-violet' : ' is-halloween') : ''));
         const angle = (Math.PI * 2 * i) / sparkleCount + (Math.random() - 0.5) * 0.45;
         const dist = 26 + Math.random() * 42;
         const size = 4 + Math.random() * 5;
@@ -321,6 +322,12 @@
   function applyChristmasMode(enabled, persist, notify) {
     const on = Boolean(enabled);
     state.settings.christmasMode = on;
+    if (on && state.settings.halloweenMode) {
+      state.settings.halloweenMode = false;
+      document.body.classList.remove('halloween-mode');
+      HalloweenEngine.stop();
+      updateHalloweenAdminUI(false);
+    }
     document.body.classList.toggle('christmas-mode', on);
     if (on) {
       buildChristmasGarland();
@@ -334,12 +341,266 @@
       Data.saveSettings(state.settings);
       if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
         window.BellaCloud.saveSettings(state.settings).catch(function () {
-          showToast('تعذر حفظ إعداد الكريسماس سحابياً', 'error');
+          showToast('تعذر حفظ إعداد الأجواء سحابياً', 'error');
         });
       }
     }
     if (notify) {
       showToast(on ? 'تم تفعيل أجواء الكريسماس في المتجر ❄' : 'تم إطفاء وضع الكريسماس وعاد المتجر للوضع الكلاسيكي');
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3c. Halloween Mode Engine (Mystical Violet/Pumpkin Garland, Bats & Embers)
+     ------------------------------------------------------------------------ */
+  function buildHalloweenGarland() {
+    const garland = $('halloween-garland');
+    if (!garland || garland.childElementCount > 0) return;
+    const classes = ['bulb-pumpkin', 'bulb-violet', 'bulb-ember', 'bulb-moon'];
+    const count = 22;
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const cls = classes[i % classes.length];
+      const delay = ((i * 0.33) % 2.5).toFixed(2) + 's';
+      const dur = (2.1 + (i % 4) * 0.42).toFixed(2) + 's';
+      html += '<span class="garland-bulb hw-bulb ' + cls + '" style="--tw-delay:' + delay + ';--tw-dur:' + dur + ';"></span>';
+    }
+    garland.innerHTML = html;
+  }
+
+  const HalloweenEngine = (function () {
+    let canvas = null;
+    let ctx = null;
+    let embers = [];
+    let bats = [];
+    let rafId = null;
+    let running = false;
+    let width = 0;
+    let height = 0;
+
+    function createEmber(startBottom) {
+      const palette = ['#ff7a18', '#ff9d3b', '#a855f7', '#ecc880'];
+      return {
+        x: Math.random() * width,
+        y: startBottom ? height + Math.random() * 40 : Math.random() * height,
+        r: 1.4 + Math.random() * 2.8,
+        vy: 0.35 + Math.random() * 0.85,
+        vx: (Math.random() - 0.5) * 0.34,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.012 + Math.random() * 0.02,
+        opacity: 0.4 + Math.random() * 0.55,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      };
+    }
+
+    function createBat() {
+      const fromLeft = Math.random() < 0.5;
+      const scale = 0.55 + Math.random() * 0.65;
+      return {
+        x: fromLeft ? -40 - Math.random() * 140 : width + 40 + Math.random() * 140,
+        y: 70 + Math.random() * Math.max(180, height * 0.68),
+        vx: (fromLeft ? 1 : -1) * (0.75 + Math.random() * 0.9),
+        vyBase: (Math.random() - 0.5) * 0.18,
+        flapPhase: Math.random() * Math.PI * 2,
+        flapSpeed: 0.14 + Math.random() * 0.08,
+        bobPhase: Math.random() * Math.PI * 2,
+        scale: scale,
+        opacity: 0.34 + Math.random() * 0.34
+      };
+    }
+
+    function resize() {
+      if (!canvas) return;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const emberTarget = width < 600 ? 14 : 28;
+      const batTarget = width < 600 ? 4 : 8;
+
+      while (embers.length < emberTarget) embers.push(createEmber(false));
+      if (embers.length > emberTarget) embers.length = emberTarget;
+
+      while (bats.length < batTarget) bats.push(createBat());
+      if (bats.length > batTarget) bats.length = batTarget;
+    }
+
+    function drawBat(b) {
+      const flap = Math.sin(b.flapPhase) * 9;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(b.scale, b.scale);
+      ctx.globalAlpha = b.opacity;
+      ctx.fillStyle = '#1b0f2a';
+      ctx.strokeStyle = 'rgba(255, 122, 24, 0.55)';
+      ctx.lineWidth = 0.85;
+
+      ctx.beginPath();
+      // Left wing
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-11, -10 - flap, -24, -2 - flap * 0.65);
+      ctx.quadraticCurveTo(-16, 4 - flap * 0.25, -12, 6);
+      ctx.quadraticCurveTo(-6, 2, -3, 5);
+      // Tail
+      ctx.lineTo(0, 8);
+      ctx.lineTo(3, 5);
+      // Right wing
+      ctx.quadraticCurveTo(6, 2, 12, 6);
+      ctx.quadraticCurveTo(16, 4 - flap * 0.25, 24, -2 - flap * 0.65);
+      ctx.quadraticCurveTo(11, -10 - flap, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny ears & body
+      ctx.beginPath();
+      ctx.arc(0, -1, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -3);
+      ctx.lineTo(-1.2, -7.2);
+      ctx.lineTo(0, -3.5);
+      ctx.lineTo(1.2, -7.2);
+      ctx.lineTo(2.5, -3);
+      ctx.fill();
+
+      // Tiny glowing amber eyes
+      ctx.fillStyle = '#ff9f43';
+      ctx.globalAlpha = Math.min(1, b.opacity + 0.35);
+      ctx.beginPath();
+      ctx.arc(-1.1, -1.3, 0.75, 0, Math.PI * 2);
+      ctx.arc(1.1, -1.3, 0.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function frame() {
+      if (!running || !ctx) return;
+      if (document.hidden) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
+
+      // Rising glowing embers
+      for (let i = 0; i < embers.length; i++) {
+        const e = embers[i];
+        e.phase += e.speed;
+        e.y -= e.vy;
+        e.x += e.vx + Math.sin(e.phase) * 0.32;
+        if (e.y < -18) {
+          e.y = height + 14;
+          e.x = Math.random() * width;
+        }
+        if (e.x > width + 16) e.x = -12;
+        else if (e.x < -16) e.x = width + 12;
+
+        ctx.save();
+        ctx.globalAlpha = e.opacity * (0.65 + 0.35 * Math.sin(e.phase * 1.8));
+        ctx.shadowColor = e.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Gliding bats
+      for (let i = 0; i < bats.length; i++) {
+        const b = bats[i];
+        b.flapPhase += b.flapSpeed;
+        b.bobPhase += 0.03;
+        b.x += b.vx;
+        b.y += b.vyBase + Math.sin(b.bobPhase) * 0.55;
+
+        if ((b.vx > 0 && b.x > width + 60) || (b.vx < 0 && b.x < -60)) {
+          const fresh = createBat();
+          bats[i] = fresh;
+        } else {
+          drawBat(b);
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function ensureInit() {
+      if (canvas) return true;
+      canvas = $('halloween-fx-canvas');
+      if (!canvas) return false;
+      ctx = canvas.getContext('2d');
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      return Boolean(ctx);
+    }
+
+    return {
+      start: function () {
+        if (!ensureInit() || running) return;
+        running = true;
+        resize();
+        rafId = requestAnimationFrame(frame);
+      },
+      stop: function () {
+        running = false;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, width || canvas.width, height || canvas.height);
+        }
+      }
+    };
+  })();
+
+  function updateHalloweenAdminUI(enabled) {
+    const toggle = $('admin-halloween-toggle');
+    const badge = $('admin-hw-status-badge');
+    const btn = $('admin-halloween-btn');
+    if (toggle) toggle.checked = enabled;
+    if (badge) {
+      badge.textContent = enabled ? 'مُفعّل حالياً 🎃' : 'مُطفأ — الوضع الكلاسيكي';
+      badge.classList.toggle('hw-status-on', enabled);
+      badge.classList.toggle('xmas-status-off', !enabled);
+    }
+    if (btn) {
+      btn.textContent = enabled ? 'إطفاء وضع الهالوين' : 'تشغيل وضع الهالوين';
+    }
+  }
+
+  function applyHalloweenMode(enabled, persist, notify) {
+    const on = Boolean(enabled);
+    state.settings.halloweenMode = on;
+    if (on && state.settings.christmasMode) {
+      state.settings.christmasMode = false;
+      document.body.classList.remove('christmas-mode');
+      SnowEngine.stop();
+      updateChristmasAdminUI(false);
+    }
+    document.body.classList.toggle('halloween-mode', on);
+    if (on) {
+      buildHalloweenGarland();
+      HalloweenEngine.start();
+    } else {
+      HalloweenEngine.stop();
+    }
+    updateHalloweenAdminUI(on);
+    renderHeroSlider();
+    if (persist) {
+      Data.saveSettings(state.settings);
+      if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
+        window.BellaCloud.saveSettings(state.settings).catch(function () {
+          showToast('تعذر حفظ إعداد الأجواء سحابياً', 'error');
+        });
+      }
+    }
+    if (notify) {
+      showToast(on ? 'تم تفعيل أجواء الهالوين الغامضة في المتجر 🎃' : 'تم إطفاء وضع الهالوين وعاد المتجر للوضع الكلاسيكي');
     }
   }
 
@@ -1722,6 +1983,7 @@
       cloudBadge.hidden = !(window.BellaCloud && window.BellaCloud.isAdminSignedIn());
     }
     updateChristmasAdminUI(state.settings.christmasMode);
+    updateHalloweenAdminUI(state.settings.halloweenMode);
     renderAdminStats();
     renderAdminOrders();
     renderAdminProductsList();
@@ -2109,6 +2371,20 @@
     if (xmasBtn) {
       xmasBtn.addEventListener('click', function () {
         applyChristmasMode(!state.settings.christmasMode, true, true);
+      });
+    }
+
+    const hwToggle = $('admin-halloween-toggle');
+    if (hwToggle) {
+      hwToggle.addEventListener('change', function () {
+        applyHalloweenMode(this.checked, true, true);
+      });
+    }
+
+    const hwBtn = $('admin-halloween-btn');
+    if (hwBtn) {
+      hwBtn.addEventListener('click', function () {
+        applyHalloweenMode(!state.settings.halloweenMode, true, true);
       });
     }
 
@@ -2577,6 +2853,7 @@
       } else if (e.key === STORAGE_KEYS.SETTINGS) {
         state.settings = Data.loadSettings();
         applyChristmasMode(state.settings.christmasMode, false, false);
+        applyHalloweenMode(state.settings.halloweenMode, false, false);
       } else if (e.key === STORAGE_KEYS.SLIDES) {
         state.slides = Data.loadSlides();
         renderHeroSlider();
@@ -2726,10 +3003,15 @@
     });
 
     Cloud.subscribeSettings(function (data, meta) {
-      if (meta.exists && data && typeof data.christmasMode === 'boolean') {
-        state.settings.christmasMode = data.christmasMode;
+      if (meta.exists && data) {
+        const hw = typeof data.halloweenMode === 'boolean' ? data.halloweenMode : false;
+        let xmas = typeof data.christmasMode === 'boolean' ? data.christmasMode : false;
+        if (hw && xmas) xmas = false;
+        state.settings.christmasMode = xmas;
+        state.settings.halloweenMode = hw;
         Data.saveSettings(state.settings);
-        applyChristmasMode(data.christmasMode, false, false);
+        applyChristmasMode(xmas, false, false);
+        applyHalloweenMode(hw, false, false);
       }
     });
 
@@ -2782,6 +3064,7 @@
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', function () {
     applyChristmasMode(state.settings.christmasMode, false, false);
+    applyHalloweenMode(state.settings.halloweenMode, false, false);
     initPreloader();
     initClickFx();
     initNavbar();

@@ -408,7 +408,10 @@ const BellaCloud = {
   async saveSettings(settings) {
     await setDoc(
       doc(db, 'settings', 'store'),
-      { christmasMode: Boolean(settings && settings.christmasMode) },
+      {
+        christmasMode: Boolean(settings && settings.christmasMode),
+        halloweenMode: Boolean(settings && settings.halloweenMode)
+      },
       { merge: true }
     );
   },
@@ -443,7 +446,8 @@ const BellaCloud = {
 
     if (!settingsSnap.exists()) {
       batch.set(doc(db, 'settings', 'store'), {
-        christmasMode: Boolean(defaultSettings && defaultSettings.christmasMode)
+        christmasMode: Boolean(defaultSettings && defaultSettings.christmasMode),
+        halloweenMode: Boolean(defaultSettings && defaultSettings.halloweenMode)
       });
       hasWrites = true;
     }

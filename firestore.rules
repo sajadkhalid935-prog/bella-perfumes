@@ -91,6 +91,7 @@ rules_version = '2';
 //   - create, update, delete: Admin only for docId == 'store', with schema validation.
 // Fields:
 //   - christmasMode: bool (required)
+//   - halloweenMode: bool (optional)
 //
 // All other paths are denied by default.
 // ===============================================================
@@ -286,9 +287,10 @@ service cloud.firestore {
     }
 
     function isValidSettings(data) {
-      return hasOnlyAllowedFields(data, ['christmasMode']) &&
+      return hasOnlyAllowedFields(data, ['christmasMode', 'halloweenMode']) &&
              hasRequiredFields(data, ['christmasMode']) &&
-             data.christmasMode is bool;
+             data.christmasMode is bool &&
+             isValidOptionalBool(data, 'halloweenMode');
     }
 
     // ===============================================================

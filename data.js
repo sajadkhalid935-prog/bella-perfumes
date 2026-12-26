@@ -44,7 +44,8 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    christmasMode: true
+    christmasMode: true,
+    halloweenMode: false
   };
 
   const STORE_CONFIG = {
@@ -710,15 +711,20 @@
     if (!stored || typeof stored !== 'object') {
       return Object.assign({}, DEFAULT_SETTINGS);
     }
+    const hw = typeof stored.halloweenMode === 'boolean' ? stored.halloweenMode : DEFAULT_SETTINGS.halloweenMode;
+    let xmas = typeof stored.christmasMode === 'boolean' ? stored.christmasMode : DEFAULT_SETTINGS.christmasMode;
+    if (hw && xmas) xmas = false;
     return Object.assign({}, DEFAULT_SETTINGS, {
-      christmasMode: typeof stored.christmasMode === 'boolean' ? stored.christmasMode : DEFAULT_SETTINGS.christmasMode
+      christmasMode: xmas,
+      halloweenMode: hw
     });
   }
 
   function saveSettings(settings) {
     const merged = Object.assign({}, DEFAULT_SETTINGS, settings || {});
     return safeWriteJSON(STORAGE_KEYS.SETTINGS, {
-      christmasMode: Boolean(merged.christmasMode)
+      christmasMode: Boolean(merged.christmasMode),
+      halloweenMode: Boolean(merged.halloweenMode)
     });
   }
 
