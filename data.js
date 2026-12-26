@@ -44,7 +44,7 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    christmasMode: true,
+    christmasMode: false,
     halloweenMode: false
   };
 

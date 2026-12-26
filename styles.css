@@ -183,20 +183,26 @@ body.halloween-mode .intro-3d-stage {
   background-size: cover;
   background-position: center 46%;
   background-repeat: no-repeat;
-  background-image: url('assets/images/intro-bg-classic.jpg?v=20261226k');
+  background-image: url('assets/images/intro-bg-classic.jpg?v=20261226l');
   opacity: 0.90;
   filter: saturate(1.06) contrast(1.04);
   animation: introBgDrift 22s ease-in-out infinite alternate;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.35s ease;
+}
+
+body.theme-pending .intro-bg-photo,
+body.theme-pending .intro-mode-pill {
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 body.christmas-mode .intro-bg-photo {
-  background-image: url('assets/images/intro-bg-christmas.jpg?v=20261226k');
+  background-image: url('assets/images/intro-bg-christmas.jpg?v=20261226l');
   opacity: 0.92;
 }
 
 body.halloween-mode .intro-bg-photo {
-  background-image: url('assets/images/intro-bg-halloween.jpg?v=20261226k');
+  background-image: url('assets/images/intro-bg-halloween.jpg?v=20261226l');
   opacity: 0.92;
   background-position: center 36%;
 }
@@ -328,6 +334,7 @@ body.halloween-mode .intro-bg-aura {
   letter-spacing: 0.015em;
   backdrop-filter: blur(10px);
   margin-bottom: 2px;
+  transition: opacity 0.28s ease;
 }
 
 body:not(.christmas-mode):not(.halloween-mode) .intro-pill-classic {

@@ -100,6 +100,7 @@
      2. Full-Screen 360° 3D Opening Stage
      ------------------------------------------------------------------------ */
   function getActiveThemeMode() {
+    if (window.__BELLA_THEME_PENDING__) return 'pending';
     if (state.settings.halloweenMode) return 'halloween';
     if (state.settings.christmasMode) return 'christmas';
     return 'classic';
@@ -3146,6 +3147,8 @@
         const hw = typeof data.halloweenMode === 'boolean' ? data.halloweenMode : false;
         let xmas = typeof data.christmasMode === 'boolean' ? data.christmasMode : false;
         if (hw && xmas) xmas = false;
+        window.__BELLA_THEME_PENDING__ = false;
+        document.body.classList.remove('theme-pending');
         state.settings.christmasMode = xmas;
         state.settings.halloweenMode = hw;
         Data.saveSettings(state.settings);
@@ -3202,8 +3205,22 @@
      Init
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', function () {
-    applyChristmasMode(state.settings.christmasMode, false, false);
-    applyHalloweenMode(state.settings.halloweenMode, false, false);
+    if (window.__BELLA_LIVE_SETTINGS__) {
+      state.settings.christmasMode = Boolean(window.__BELLA_LIVE_SETTINGS__.christmasMode);
+      state.settings.halloweenMode = Boolean(window.__BELLA_LIVE_SETTINGS__.halloweenMode);
+    }
+    if (!window.__BELLA_THEME_PENDING__) {
+      applyChristmasMode(state.settings.christmasMode, false, false);
+      applyHalloweenMode(state.settings.halloweenMode, false, false);
+    }
+    window.addEventListener('bella-fast-settings', function (ev) {
+      const s = ev && ev.detail;
+      if (!s) return;
+      state.settings.christmasMode = Boolean(s.christmasMode);
+      state.settings.halloweenMode = Boolean(s.halloweenMode);
+      applyChristmasMode(state.settings.christmasMode, false, false);
+      applyHalloweenMode(state.settings.halloweenMode, false, false);
+    });
     initIntro3D();
     initClickFx();
     initNavbar();

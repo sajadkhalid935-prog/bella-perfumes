@@ -13,9 +13,98 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261226k" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" />
+  <link rel="modulepreload" href="intro3d.js?v=20261226l" />
+  <link rel="preload" as="image" href="assets/images/bella-emblem-matte.png?v=20261226l" />
+  <link rel="stylesheet" href="styles.css?v=20261226l" />
 </head>
-<body class="christmas-mode intro-active">
+<body class="intro-active">
+  <script>
+    (function () {
+      var KEY = 'bella_perfumes_settings_v1';
+      var VER = '20261226l';
+      var URL_SETTINGS = 'https://firestore.googleapis.com/v1/projects/bella-perfumes-iq-c0fe8/databases/(default)/documents/settings/store';
+      var resolved = false;
+
+      function preloadBg(mode) {
+        if (!document.head) return;
+        var id = 'bella-preload-bg-' + mode;
+        if (document.getElementById(id)) return;
+        var l = document.createElement('link');
+        l.id = id;
+        l.rel = 'preload';
+        l.as = 'image';
+        l.href = 'assets/images/intro-bg-' + mode + '.jpg?v=' + VER;
+        document.head.appendChild(l);
+      }
+
+      function applyFastMode(xmas, hw) {
+        hw = Boolean(hw);
+        xmas = hw ? false : Boolean(xmas);
+        var mode = hw ? 'halloween' : (xmas ? 'christmas' : 'classic');
+        window.__BELLA_INITIAL_MODE__ = mode;
+        window.__BELLA_THEME_PENDING__ = false;
+        document.body.classList.remove('theme-pending');
+        document.body.classList.toggle('christmas-mode', xmas);
+        document.body.classList.toggle('halloween-mode', hw);
+        preloadBg(mode);
+        if (window.BellaIntro3D && typeof window.BellaIntro3D.setMode === 'function') {
+          window.BellaIntro3D.setMode(mode);
+        }
+      }
+
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (typeof parsed.christmasMode === 'boolean' || typeof parsed.halloweenMode === 'boolean')) {
+            applyFastMode(Boolean(parsed.christmasMode), Boolean(parsed.halloweenMode));
+            resolved = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!resolved) {
+        window.__BELLA_THEME_PENDING__ = true;
+        document.body.classList.add('theme-pending');
+      }
+
+      var settled = false;
+      var failTimer = setTimeout(function () {
+        if (!settled && window.__BELLA_THEME_PENDING__) {
+          settled = true;
+          applyFastMode(false, false);
+        }
+      }, 650);
+
+      if (typeof fetch === 'function') {
+        fetch(URL_SETTINGS, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (doc) {
+            if (!doc || !doc.fields) return;
+            settled = true;
+            clearTimeout(failTimer);
+            var f = doc.fields;
+            var hw = Boolean(f.halloweenMode && f.halloweenMode.booleanValue);
+            var xmas = hw ? false : Boolean(f.christmasMode && f.christmasMode.booleanValue);
+            var s = { christmasMode: xmas, halloweenMode: hw };
+            window.__BELLA_LIVE_SETTINGS__ = s;
+            try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+            applyFastMode(xmas, hw);
+            window.dispatchEvent(new CustomEvent('bella-fast-settings', { detail: s }));
+          })
+          .catch(function () {
+            if (!settled && window.__BELLA_THEME_PENDING__) {
+              settled = true;
+              clearTimeout(failTimer);
+              applyFastMode(false, false);
+            }
+          });
+      }
+    })();
+  </script>
   <!-- شاشة البداية الفاخرة ثلاثية الأبعاد 360° -->
   <section id="intro-3d-stage" class="intro-3d-stage" aria-label="عرض عطر بيلا الفاخر ثلاثي الأبعاد">
     <div class="intro-bg-photo" aria-hidden="true"></div>
@@ -25,8 +114,8 @@
 
     <canvas id="intro-3d-canvas" class="intro-3d-canvas" aria-hidden="true"></canvas>
 
-    <!-- بديل مرئي في حال عدم توفر WebGL -->
-    <div id="intro-3d-fallback" class="intro-3d-fallback" aria-hidden="true">
+    <!-- بديل مرئي يظهر فقط في حال عدم توفر WebGL -->
+    <div id="intro-3d-fallback" class="intro-3d-fallback" aria-hidden="true" hidden>
       <div class="intro-fallback-ring">
         <img src="assets/images/logo.png" alt="BELLA PERFUMES" />
       </div>
@@ -57,6 +146,7 @@
       </footer>
     </div>
   </section>
+  <script type="module" src="intro3d.js?v=20261226l"></script>
 
   <!-- طبقة تأثيرات النقر الذهبية -->
   <div id="click-fx-layer" class="click-fx-layer" aria-hidden="true"></div>
@@ -1119,9 +1209,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261226k"></script>
-  <script src="app.js?v=20261226k"></script>
-  <script type="module" src="intro3d.js?v=20261226k"></script>
-  <script type="module" src="cloud.js?v=20261226k"></script>
+  <script src="data.js?v=20261226l"></script>
+  <script src="app.js?v=20261226l"></script>
+  <script type="module" src="cloud.js?v=20261226l"></script>
 </body>
 </html>
