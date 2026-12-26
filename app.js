@@ -1078,6 +1078,19 @@
 
       return (
         '<article class="product-card reveal" data-product-id="' + escapeHtml(p.id) + '">' +
+          '<div class="card-xmas-top" aria-hidden="true">' +
+            '<svg class="cx-garland-svg" viewBox="0 0 320 26" preserveAspectRatio="none">' +
+              '<path d="M0 0 H320 V8 Q285 18 250 10 Q210 2 160 12 Q110 2 70 10 Q35 18 0 8 Z" fill="rgba(255,250,242,0.14)"/>' +
+              '<path d="M0 5 Q80 18 160 8 Q240 18 320 5" fill="none" stroke="rgba(236,200,128,0.55)" stroke-width="1.2"/>' +
+            '</svg>' +
+            '<span class="cx-bulbs">' +
+              '<i class="cx-bulb cx-b1"></i><i class="cx-bulb cx-b2"></i><i class="cx-bulb cx-b3"></i><i class="cx-bulb cx-b4"></i><i class="cx-bulb cx-b5"></i>' +
+            '</span>' +
+            '<span class="cx-charm">' +
+              '<svg viewBox="0 0 20 22" width="14" height="16"><line x1="10" y1="0" x2="10" y2="7" stroke="#ecc880" stroke-width="0.9"/><polygon points="10,6 11.9,10.6 16.8,11 13,14.2 14.2,19 10,16.4 5.8,19 7,14.2 3.2,11 8.1,10.6" fill="#f7d582" stroke="#fff7df" stroke-width="0.6"/></svg>' +
+            '</span>' +
+            '<span class="cx-flake cx-f1"></span><span class="cx-flake cx-f2"></span><span class="cx-flake cx-f3"></span>' +
+          '</div>' +
           '<div class="card-badges">' +
             '<span class="badge badge-category">' + escapeHtml(catLabel) + '</span>' +
             badgeHtml +
