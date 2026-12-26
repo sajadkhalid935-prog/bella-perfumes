@@ -13,27 +13,49 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20261226f" />
+  <link rel="stylesheet" href="styles.css?v=20261226i" />
 </head>
-<body class="christmas-mode">
-  <!-- شاشة التحميل الفاخرة -->
-  <div id="preloader" class="preloader" aria-label="جاري تحميل متجر بيلا للعطور">
-    <div class="preloader-inner">
-      <div class="preloader-logo-ring">
-        <span class="ring-orbit"></span>
-        <img src="assets/images/logo.png" alt="شعار بيلا للعطور" class="preloader-logo" />
+<body class="christmas-mode intro-active">
+  <!-- شاشة البداية الفاخرة ثلاثية الأبعاد 360° -->
+  <section id="intro-3d-stage" class="intro-3d-stage" aria-label="عرض عطر بيلا الفاخر ثلاثي الأبعاد">
+    <div class="intro-bg-aura" aria-hidden="true"></div>
+    <div class="intro-bg-moon" aria-hidden="true"></div>
+    <div class="intro-bg-vignette" aria-hidden="true"></div>
+
+    <canvas id="intro-3d-canvas" class="intro-3d-canvas" aria-hidden="true"></canvas>
+
+    <!-- بديل مرئي في حال عدم توفر WebGL -->
+    <div id="intro-3d-fallback" class="intro-3d-fallback" aria-hidden="true">
+      <div class="intro-fallback-ring">
+        <img src="assets/images/logo.png" alt="BELLA PERFUMES" />
       </div>
-      <h1 class="preloader-brand">بيلا للعطور</h1>
-      <p class="preloader-sub" dir="ltr">BELLA PERFUMES</p>
-      <p id="preloader-xmas-note" class="preloader-xmas-note">❄ أجواء وعروض الكريسماس الملكية ❄</p>
-      <p id="preloader-hw-note" class="preloader-hw-note">🎃 أجواء الهالوين الفاخرة — سحر وغموض 🦇</p>
-      <div class="preloader-badge">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span>ثبات يدوم 48 ساعة</span>
-      </div>
-      <div class="preloader-bar"><span class="preloader-bar-fill"></span></div>
     </div>
-  </div>
+
+    <div class="intro-overlay">
+      <header class="intro-header">
+        <div class="intro-mode-pill intro-pill-classic">✦ إصدار بيلا الفاخر • ثبات يدوم 48 ساعة ✦</div>
+        <div class="intro-mode-pill intro-pill-xmas">❄ أجواء الكريسماس الملكية • إصدار خاص ❄</div>
+        <div class="intro-mode-pill intro-pill-hw">🎃 أجواء الهالوين الفاخرة • سحر وغموض 🦇</div>
+        <h1 class="intro-brand">بيلا للعطور</h1>
+        <p class="intro-sub" dir="ltr">BELLA PERFUMES</p>
+      </header>
+
+      <div class="intro-stage-spacer" aria-hidden="true"></div>
+
+      <footer class="intro-footer">
+        <div class="intro-drag-hint">
+          <span class="intro-360-chip" dir="ltr">360°</span>
+          <span>اسحب لتدوير العطر واستكشاف التفاصيل</span>
+        </div>
+        <button type="button" id="intro-enter-btn" class="intro-enter-btn">
+          <span class="intro-enter-shine" aria-hidden="true"></span>
+          <span class="intro-enter-text">اضغط لمشاهدة العطور</span>
+          <svg class="intro-enter-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <p class="intro-caption">بدائل زيتية فاخرة بثبات 48 ساعة • توصيل لجميع محافظات العراق</p>
+      </footer>
+    </div>
+  </section>
 
   <!-- طبقة تأثيرات النقر الذهبية -->
   <div id="click-fx-layer" class="click-fx-layer" aria-hidden="true"></div>
@@ -1096,8 +1118,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261226d"></script>
-  <script src="app.js?v=20261226d"></script>
-  <script type="module" src="cloud.js?v=20261226d"></script>
+  <script src="data.js?v=20261226i"></script>
+  <script src="app.js?v=20261226i"></script>
+  <script type="module" src="intro3d.js?v=20261226i"></script>
+  <script type="module" src="cloud.js?v=20261226i"></script>
 </body>
 </html>

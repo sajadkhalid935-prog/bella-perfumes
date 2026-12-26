@@ -66,12 +66,17 @@ body {
     radial-gradient(circle at 86% 85%, rgba(190, 128, 25, 0.06), transparent 36%);
 }
 
-h1, h2, h3, .hero-title, .section-title, .brand-ar, .pm-title, .preloader-brand {
+h1, h2, h3, .hero-title, .section-title, .brand-ar, .pm-title, .intro-brand {
   font-family: var(--font-display);
 }
 
 body.no-scroll {
   overflow: hidden;
+}
+
+body.intro-active {
+  overflow: hidden;
+  height: 100dvh;
 }
 
 img {
@@ -141,116 +146,361 @@ button {
 }
 
 /* ==========================================================================
-   Preloader
+   Full-Screen 360° 3D Luxury Opening Stage (Mode-Adaptive)
    ========================================================================== */
-.preloader {
+.intro-3d-stage {
   position: fixed;
   inset: 0;
   z-index: 12000;
-  background: radial-gradient(circle at center, #141008 0%, #050505 68%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.55s var(--ease-luxury), visibility 0.55s var(--ease-luxury);
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  background: radial-gradient(ellipse 70% 58% at 50% 48%, #1c1408 0%, #0a0805 46%, #050505 82%);
+  transition: opacity 0.65s var(--ease-luxury), transform 0.65s var(--ease-luxury), visibility 0.65s var(--ease-luxury);
 }
 
-.preloader.is-hidden {
+body.christmas-mode .intro-3d-stage {
+  background: radial-gradient(ellipse 72% 62% at 50% 46%, #3c0c16 0%, #16060b 48%, #050505 84%);
+}
+
+body.halloween-mode .intro-3d-stage {
+  background: radial-gradient(ellipse 72% 62% at 50% 46%, #2c134b 0%, #120720 48%, #050505 85%);
+}
+
+.intro-3d-stage.is-hidden {
   opacity: 0;
+  transform: scale(1.04);
   visibility: hidden;
   pointer-events: none;
 }
 
-.preloader-inner {
+.intro-bg-aura {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 52% 48% at 50% 48%, rgba(205, 149, 52, 0.24), transparent 64%),
+    radial-gradient(circle at 18% 22%, rgba(236, 200, 128, 0.08), transparent 40%),
+    radial-gradient(circle at 84% 78%, rgba(190, 128, 25, 0.08), transparent 42%);
+  animation: introAuraPulse 7s ease-in-out infinite alternate;
+}
+
+body.christmas-mode .intro-bg-aura {
+  background:
+    radial-gradient(ellipse 54% 48% at 50% 46%, rgba(236, 200, 128, 0.20), transparent 58%),
+    radial-gradient(circle at 22% 28%, rgba(183, 28, 43, 0.34), transparent 48%),
+    radial-gradient(circle at 82% 72%, rgba(159, 18, 57, 0.28), transparent 46%),
+    radial-gradient(circle at 50% 88%, rgba(205, 149, 52, 0.14), transparent 45%);
+}
+
+body.halloween-mode .intro-bg-aura {
+  background:
+    radial-gradient(ellipse 56% 48% at 50% 46%, rgba(168, 85, 247, 0.28), transparent 60%),
+    radial-gradient(circle at 24% 76%, rgba(255, 110, 20, 0.22), transparent 46%),
+    radial-gradient(circle at 80% 24%, rgba(124, 58, 237, 0.24), transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(255, 122, 24, 0.16), transparent 42%);
+}
+
+@keyframes introAuraPulse {
+  from { transform: scale(1); opacity: 0.88; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+.intro-bg-moon {
+  display: none;
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(190px, 32vw, 310px);
+  height: clamp(190px, 32vw, 310px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 40% 38%, rgba(255, 245, 221, 0.92) 0%, rgba(255, 213, 149, 0.52) 28%, rgba(255, 146, 52, 0.16) 54%, transparent 72%);
+  box-shadow: 0 0 120px rgba(255, 160, 64, 0.24), 0 0 200px rgba(168, 85, 247, 0.24);
+  filter: blur(2px);
+  opacity: 0.44;
+}
+
+body.halloween-mode .intro-bg-moon {
+  display: block;
+}
+
+.intro-bg-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at center, transparent 44%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.intro-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.intro-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.intro-3d-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.intro-3d-fallback.is-hidden {
+  opacity: 0;
+}
+
+.intro-fallback-ring {
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  padding: 6px;
+  border: 2px solid var(--gold-border-strong);
+  box-shadow: 0 0 54px rgba(205, 149, 52, 0.35);
+  animation: introFloatFallback 3.2s ease-in-out infinite;
+}
+
+.intro-fallback-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@keyframes introFloatFallback {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.intro-overlay {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(18px, 3.2vh, 36px) 20px clamp(20px, 3.6vh, 38px);
+  pointer-events: none;
+}
+
+.intro-header {
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
 }
 
-.preloader-logo-ring {
-  position: relative;
-  width: 136px;
-  height: 136px;
-  display: grid;
-  place-items: center;
-}
-
-.ring-orbit {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: var(--gold-light);
-  border-right-color: rgba(190, 128, 25, 0.35);
-  box-shadow: 0 0 38px rgba(205, 149, 52, 0.25);
-  animation: orbitSpin 1.4s linear infinite;
-}
-
-.preloader-logo {
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  object-fit: cover;
-  filter: drop-shadow(0 0 22px rgba(205, 149, 52, 0.35));
-}
-
-.preloader-brand {
-  font-size: 1.45rem;
+.intro-mode-pill {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.80rem;
   font-weight: 700;
-  line-height: 1.4;
-  background: var(--gold-gradient);
+  letter-spacing: 0.015em;
+  backdrop-filter: blur(10px);
+  margin-bottom: 2px;
+}
+
+body:not(.christmas-mode):not(.halloween-mode) .intro-pill-classic {
+  display: inline-flex;
+  color: var(--gold-champagne);
+  background: rgba(190, 128, 25, 0.14);
+  border: 1px solid rgba(205, 149, 52, 0.42);
+  box-shadow: 0 0 22px rgba(205, 149, 52, 0.16);
+}
+
+body.christmas-mode .intro-pill-xmas {
+  display: inline-flex;
+  color: #fff3d6;
+  background: linear-gradient(90deg, rgba(183, 28, 43, 0.42), rgba(190, 128, 25, 0.28), rgba(183, 28, 43, 0.42));
+  border: 1px solid rgba(236, 200, 128, 0.52);
+  box-shadow: 0 0 24px rgba(183, 28, 43, 0.34);
+}
+
+body.halloween-mode .intro-pill-hw {
+  display: inline-flex;
+  color: #ffd5a8;
+  background: linear-gradient(90deg, rgba(107, 33, 168, 0.42), rgba(234, 88, 12, 0.30), rgba(107, 33, 168, 0.42));
+  border: 1px solid rgba(255, 140, 36, 0.52);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.32);
+}
+
+.intro-brand {
+  font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.32;
+  padding-bottom: 2px;
+  background: linear-gradient(135deg, #fff6dd 0%, #ecc880 35%, #cd9534 68%, #f8e3a8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
 }
 
-.preloader-sub {
-  letter-spacing: 0.28em;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-top: 0;
-  line-height: 1.3;
+.intro-sub {
+  letter-spacing: 0.32em;
+  font-size: clamp(0.68rem, 1.3vw, 0.82rem);
+  color: rgba(236, 224, 200, 0.86);
+  line-height: 1.2;
 }
 
-.preloader-badge {
+.intro-footer {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+.intro-drag-hint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 5px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--gold-border);
-  background: rgba(190, 128, 25, 0.1);
-  color: var(--gold-champagne);
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  color: rgba(232, 222, 204, 0.88);
+  background: rgba(10, 9, 8, 0.52);
+  border: 1px solid rgba(236, 200, 128, 0.24);
+  backdrop-filter: blur(8px);
 }
 
-.preloader-bar {
-  width: 190px;
-  height: 3px;
+.intro-360-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
-  overflow: hidden;
-  margin-top: 6px;
-}
-
-.preloader-bar-fill {
-  display: block;
-  height: 100%;
-  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #050505;
   background: var(--gold-gradient);
-  transform-origin: right;
-  animation: loadFill 0.85s var(--ease-luxury) forwards;
 }
 
-@keyframes orbitSpin {
-  to { transform: rotate(360deg); }
+.intro-enter-btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 14px 36px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #be8019 0%, #e1aa44 45%, #f5d892 72%, #be8019 100%);
+  background-size: 200% auto;
+  color: #080604;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 240, 198, 0.65);
+  box-shadow: 0 12px 34px rgba(190, 128, 25, 0.42), 0 0 28px rgba(236, 200, 128, 0.26);
+  overflow: hidden;
+  transition: transform 0.28s var(--ease-luxury), box-shadow 0.28s var(--ease-luxury), background-position 0.4s ease;
 }
 
-@keyframes loadFill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+body.christmas-mode .intro-enter-btn {
+  box-shadow: 0 12px 34px rgba(183, 28, 43, 0.46), 0 0 32px rgba(236, 200, 128, 0.34);
+}
+
+body.halloween-mode .intro-enter-btn {
+  background: linear-gradient(135deg, #d95d11 0%, #f09026 42%, #f8d486 72%, #a855f7 100%);
+  background-size: 200% auto;
+  box-shadow: 0 12px 34px rgba(234, 88, 12, 0.44), 0 0 32px rgba(168, 85, 247, 0.34);
+}
+
+.intro-enter-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background-position: right center;
+  box-shadow: 0 16px 40px rgba(205, 149, 52, 0.56), 0 0 40px rgba(255, 224, 150, 0.36);
+}
+
+.intro-enter-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.intro-enter-shine {
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.48) 50%, transparent 100%);
+  animation: introBtnShine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes introBtnShine {
+  0%, 62% { left: -80%; }
+  100% { left: 135%; }
+}
+
+.intro-enter-arrow {
+  transition: transform 0.28s var(--ease-luxury);
+}
+
+.intro-enter-btn:hover .intro-enter-arrow {
+  transform: translateX(-4px);
+}
+
+.intro-caption {
+  font-size: 0.78rem;
+  color: rgba(212, 206, 195, 0.78);
+}
+
+@media (max-width: 600px) {
+  .intro-overlay {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+  }
+  .intro-mode-pill {
+    font-size: 0.74rem;
+    padding: 4px 12px;
+  }
+  .intro-enter-btn {
+    width: min(92%, 340px);
+    min-height: 52px;
+    padding: 12px 26px;
+    font-size: 0.96rem;
+  }
+  .intro-drag-hint {
+    font-size: 0.73rem;
+    padding: 4px 12px;
+  }
+  .intro-caption {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .intro-overlay {
+    padding-top: 12px;
+    padding-bottom: 14px;
+  }
+  .intro-caption {
+    display: none;
+  }
+  .intro-footer {
+    gap: 8px;
+  }
 }
 
 /* ==========================================================================
@@ -3823,18 +4073,6 @@ body.christmas-mode .christmas-snow-canvas {
   display: block;
 }
 
-.preloader-xmas-note {
-  display: none;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #f6d9a2;
-  letter-spacing: 0.02em;
-}
-
-body.christmas-mode .preloader-xmas-note {
-  display: block;
-}
-
 .brand-logo-wrap {
   position: relative;
   display: inline-flex;
@@ -4236,19 +4474,6 @@ body.halloween-mode .navbar {
 }
 
 body.halloween-mode .halloween-fx-canvas {
-  display: block;
-}
-
-.preloader-hw-note {
-  display: none;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #ffc585;
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 14px rgba(255, 122, 24, 0.55);
-}
-
-body.halloween-mode .preloader-hw-note {
   display: block;
 }
 

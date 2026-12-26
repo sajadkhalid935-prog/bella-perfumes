@@ -97,18 +97,56 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Preloader
+     2. Full-Screen 360° 3D Opening Stage
      ------------------------------------------------------------------------ */
-  function initPreloader() {
-    const preloader = $('preloader');
-    if (!preloader) return;
-    const hide = function () {
-      if (preloader.classList.contains('is-hidden')) return;
-      preloader.classList.add('is-hidden');
-      setTimeout(function () { preloader.style.display = 'none'; }, 600);
+  function getActiveThemeMode() {
+    if (state.settings.halloweenMode) return 'halloween';
+    if (state.settings.christmasMode) return 'christmas';
+    return 'classic';
+  }
+
+  function syncIntro3DMode() {
+    if (window.BellaIntro3D && typeof window.BellaIntro3D.setMode === 'function') {
+      window.BellaIntro3D.setMode(getActiveThemeMode());
+    }
+  }
+
+  function initIntro3D() {
+    const stage = $('intro-3d-stage');
+    const enterBtn = $('intro-enter-btn');
+    if (!stage) {
+      document.body.classList.remove('intro-active');
+      return;
+    }
+
+    syncIntro3DMode();
+    window.addEventListener('bella-intro3d-ready', syncIntro3DMode);
+
+    let entered = false;
+    const enterStore = function () {
+      if (entered) return;
+      entered = true;
+      stage.classList.add('is-hidden');
+      document.body.classList.remove('intro-active');
+      document.removeEventListener('keydown', onIntroKey);
+      setTimeout(function () {
+        stage.style.display = 'none';
+        if (window.BellaIntro3D && typeof window.BellaIntro3D.pause === 'function') {
+          window.BellaIntro3D.pause();
+        }
+      }, 680);
     };
-    setTimeout(hide, 820);
-    preloader.addEventListener('click', hide);
+
+    const onIntroKey = function (e) {
+      if (e.key === 'Enter' && !entered) {
+        enterStore();
+      }
+    };
+
+    if (enterBtn) {
+      enterBtn.addEventListener('click', enterStore);
+    }
+    document.addEventListener('keydown', onIntroKey);
   }
 
   /* ------------------------------------------------------------------------
@@ -336,6 +374,7 @@
       SnowEngine.stop();
     }
     updateChristmasAdminUI(on);
+    syncIntro3DMode();
     renderHeroSlider();
     if (persist) {
       Data.saveSettings(state.settings);
@@ -680,6 +719,7 @@
       HalloweenEngine.stop();
     }
     updateHalloweenAdminUI(on);
+    syncIntro3DMode();
     renderHeroSlider();
     if (persist) {
       Data.saveSettings(state.settings);
@@ -3164,7 +3204,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     applyChristmasMode(state.settings.christmasMode, false, false);
     applyHalloweenMode(state.settings.halloweenMode, false, false);
-    initPreloader();
+    initIntro3D();
     initClickFx();
     initNavbar();
     initHeroSlider();
