@@ -112,11 +112,36 @@
     }
   }
 
+  let storeHydrated = false;
+  let cloudScriptInjected = false;
+
+  function loadCloudScriptOnce() {
+    if (cloudScriptInjected) return;
+    cloudScriptInjected = true;
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'cloud.js?v=20261226m';
+    document.body.appendChild(s);
+  }
+
+  function hydrateStoreAndCloud() {
+    if (storeHydrated) return;
+    storeHydrated = true;
+    initHeroSlider();
+    renderFilters();
+    renderProducts();
+    renderInstagramGrid();
+    observeReveals(document);
+    loadCloudScriptOnce();
+    connectCloudSync();
+  }
+
   function initIntro3D() {
     const stage = $('intro-3d-stage');
     const enterBtn = $('intro-enter-btn');
     if (!stage) {
       document.body.classList.remove('intro-active');
+      hydrateStoreAndCloud();
       return;
     }
 
@@ -129,6 +154,14 @@
       entered = true;
       stage.classList.add('is-hidden');
       document.body.classList.remove('intro-active');
+      if (state.settings.halloweenMode) {
+        buildHalloweenGarland();
+        HalloweenEngine.start();
+      } else if (state.settings.christmasMode) {
+        buildChristmasGarland();
+        SnowEngine.start();
+      }
+      hydrateStoreAndCloud();
       document.removeEventListener('keydown', onIntroKey);
       setTimeout(function () {
         stage.style.display = 'none';
@@ -148,6 +181,17 @@
       enterBtn.addEventListener('click', enterStore);
     }
     document.addEventListener('keydown', onIntroKey);
+
+    // Defer background store images & Firebase SDK until 3D intro paints
+    const scheduleHydrate = function () {
+      setTimeout(hydrateStoreAndCloud, 350);
+    };
+    if (window.BellaIntro3D && window.BellaIntro3D.isReady) {
+      scheduleHydrate();
+    } else {
+      window.addEventListener('bella-intro3d-ready', scheduleHydrate, { once: true });
+      setTimeout(hydrateStoreAndCloud, 1400);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -370,13 +414,15 @@
     document.body.classList.toggle('christmas-mode', on);
     if (on) {
       buildChristmasGarland();
-      SnowEngine.start();
+      if (!document.body.classList.contains('intro-active')) {
+        SnowEngine.start();
+      }
     } else {
       SnowEngine.stop();
     }
     updateChristmasAdminUI(on);
     syncIntro3DMode();
-    renderHeroSlider();
+    if (storeHydrated) renderHeroSlider();
     if (persist) {
       Data.saveSettings(state.settings);
       if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
@@ -715,13 +761,15 @@
     document.body.classList.toggle('halloween-mode', on);
     if (on) {
       buildHalloweenGarland();
-      HalloweenEngine.start();
+      if (!document.body.classList.contains('intro-active')) {
+        HalloweenEngine.start();
+      }
     } else {
       HalloweenEngine.stop();
     }
     updateHalloweenAdminUI(on);
     syncIntro3DMode();
-    renderHeroSlider();
+    if (storeHydrated) renderHeroSlider();
     if (persist) {
       Data.saveSettings(state.settings);
       if (window.BellaCloud && window.BellaCloud.isAdminSignedIn()) {
@@ -909,7 +957,7 @@
             '</div>' +
             '<div class="hero-visual">' +
               '<div class="hero-visual-aura' + auraClass + '"></div>' +
-              '<img src="' + safeImg + '" alt="' + escapeHtml(s.title) + '" class="hero-visual-img' + imgFrameClass + '" />' +
+              '<img src="' + safeImg + '" alt="' + escapeHtml(s.title) + '" class="hero-visual-img' + imgFrameClass + '"' + (idx > 0 ? ' loading="lazy"' : '') + ' decoding="async" />' +
             '</div>' +
           '</div>' +
         '</article>'
@@ -1139,7 +1187,7 @@
           '<div class="bottle-stage">' +
             '<div class="bottle-aura"></div>' +
             '<div class="bottle-3d">' +
-              '<img src="' + escapeHtml(sanitizeImageUrl(p.image)) + '" alt="' + escapeHtml(p.name) + '" class="bottle-img' + (p.hasSceneBg ? ' is-scene' : '') + '" loading="lazy" />' +
+              '<img src="' + escapeHtml(sanitizeImageUrl(p.image)) + '" alt="' + escapeHtml(p.name) + '" class="bottle-img' + (p.hasSceneBg ? ' is-scene' : '') + '" loading="lazy" decoding="async" />' +
             '</div>' +
             '<span class="spin-badge-hint">رشّ العطر • ثبات ' + escapeHtml(p.longevity || '48 ساعة') + '</span>' +
           '</div>' +
@@ -3224,10 +3272,6 @@
     initIntro3D();
     initClickFx();
     initNavbar();
-    initHeroSlider();
-    renderFilters();
-    renderProducts();
-    renderInstagramGrid();
     updateCartBadge();
     initModalClosers();
     initTurntableAndDetailEvents();
@@ -3236,8 +3280,6 @@
     initOrderForm();
     initAdminEvents();
     initSearchAndSync();
-    observeReveals(document);
-    connectCloudSync();
     window.addEventListener('bella-cloud-ready', connectCloudSync);
   });
 })();

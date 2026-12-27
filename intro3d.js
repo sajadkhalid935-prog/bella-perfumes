@@ -4,7 +4,7 @@
    Fast <25ms startup • Zero wrong-mode flash • Lazy mode-specific fur/felt hats
    ========================================================================== */
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js';
 
 (function () {
   'use strict';
@@ -45,8 +45,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   if (fallbackEl) fallbackEl.hidden = true;
 
-  const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 4, 16);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+  const isMobile = (window.innerWidth || 0) < 768;
+  const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 4, isMobile ? 8 : 16);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.0));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.24;
@@ -304,9 +305,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     return { map: map, bumpMap: bumpMap };
   }
 
-  /* Crisp 1024px Color Map + Fast 512px PBR Masks Computed on Image Load */
+  /* Crisp 512px Color Map (exact native JPEG size) + Fast 512px PBR Masks */
   function createEmbossedFrontMedallion(materialRef) {
-    const colorSize = 1024;
+    const colorSize = 512;
     const cCv = document.createElement('canvas');
     cCv.width = cCv.height = colorSize;
     const cCtx = cCv.getContext('2d');
@@ -320,10 +321,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
     // Frame-0 minimal fallback circle
     cCtx.beginPath();
-    cCtx.arc(cx, cy, 488, 0, Math.PI * 2);
+    cCtx.arc(cx, cy, 244, 0, Math.PI * 2);
     cCtx.fillStyle = '#070606';
     cCtx.fill();
-    cCtx.lineWidth = 20;
+    cCtx.lineWidth = 10;
     cCtx.strokeStyle = '#d4a147';
     cCtx.stroke();
     mapTex.needsUpdate = true;
@@ -334,18 +335,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       cCtx.clearRect(0, 0, colorSize, colorSize);
       cCtx.save();
       cCtx.beginPath();
-      cCtx.arc(cx, cy, 496, 0, Math.PI * 2);
+      cCtx.arc(cx, cy, 248, 0, Math.PI * 2);
       cCtx.clip();
-      cCtx.drawImage(emblemImg, 8, 8, colorSize - 16, colorSize - 16);
+      cCtx.drawImage(emblemImg, 4, 4, colorSize - 8, colorSize - 8);
       cCtx.restore();
       mapTex.needsUpdate = true;
 
       // Fast 512x512 PBR mask extraction for true embossed 24K gold over obsidian
       const pSize = 512;
-      const pCv = document.createElement('canvas'); pCv.width = pCv.height = pSize;
-      const pCtx = pCv.getContext('2d');
-      pCtx.drawImage(cCv, 0, 0, pSize, pSize);
-      const src = pCtx.getImageData(0, 0, pSize, pSize).data;
+      const src = cCtx.getImageData(0, 0, pSize, pSize).data;
 
       const mCv = document.createElement('canvas'); mCv.width = mCv.height = pSize;
       const mCtx = mCv.getContext('2d'); const mImg = mCtx.createImageData(pSize, pSize);
@@ -389,7 +387,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       materialRef.roughness = 1.0;
       materialRef.needsUpdate = true;
     };
-    emblemImg.src = 'assets/images/bella-emblem-matte.png?v=20261226l';
+    emblemImg.src = 'assets/images/bella-emblem-matte.jpg?v=20261226m';
 
     return mapTex;
   }
@@ -732,11 +730,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   function buildMultiShellFurMesh(parent, makeGeoFn, repeatX, repeatY, shellCount, maxThick) {
     const furAlpha = getFurTexture(repeatX, repeatY);
-    parent.add(new THREE.Mesh(makeGeoFn(0), new THREE.MeshPhysicalMaterial({
+    parent.add(new THREE.Mesh(makeGeoFn(0), new THREE.MeshStandardMaterial({
       color: 0xcfc4b6,
       roughness: 0.96,
-      sheen: 0.75,
-      sheenColor: new THREE.Color(0xffffff)
+      metalness: 0.0
     })));
     const rootColor = new THREE.Color(0xc2b5a4);
     const tipColor = new THREE.Color(0xfffdf9);
@@ -760,16 +757,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   /* ------------------------------------------------------------------------
      Shared Luxury Materials
      ------------------------------------------------------------------------ */
-  const goldMat = new THREE.MeshPhysicalMaterial({
+  const goldMat = new THREE.MeshStandardMaterial({
     color: 0xe3b154,
-    metalness: 0.97,
+    metalness: 0.96,
     roughness: 0.19,
-    clearcoat: 0.45,
     envMapIntensity: 2.3
   });
-  const goldBrightMat = new THREE.MeshPhysicalMaterial({
+  const goldBrightMat = new THREE.MeshStandardMaterial({
     color: 0xf6d586,
-    metalness: 0.98,
+    metalness: 0.97,
     roughness: 0.14,
     emissive: 0x2c1b03,
     emissiveIntensity: 0.25,
@@ -892,7 +888,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const seamRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.795, 0.005, 10, 96),
-    new THREE.MeshPhysicalMaterial({ color: 0x0b0b0d, roughness: 0.25, metalness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.25, metalness: 0.45 })
   );
   seamRing.rotation.x = Math.PI / 2;
   seamRing.position.y = -1.035;
@@ -1009,6 +1005,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       santaVelvetMat
     ));
 
+    const furShells = isMobile ? 5 : 7;
     const furCuffGroup = new THREE.Group();
     furCuffGroup.rotation.x = Math.PI / 2;
     furCuffGroup.position.y = 0.04;
@@ -1016,7 +1013,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     buildMultiShellFurMesh(
       furCuffGroup,
       function (inflate) { return createOrganicFurCuffGeometry(0.47, 0.112, 22, 60, inflate); },
-      7, 2.5, 7, 0.052
+      7, 2.5, furShells, 0.052
     );
 
     const subtleTrim = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.008, 10, 64), goldMat);
@@ -1034,7 +1031,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
         g.translate(0, -0.04, 0);
         return g;
       },
-      3.2, 2.4, 7, 0.058
+      3.2, 2.4, furShells, 0.058
     );
   }
 

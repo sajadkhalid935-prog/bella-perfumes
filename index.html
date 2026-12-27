@@ -11,20 +11,21 @@
   <!-- Google Fonts: Alexandria & IBM Plex Sans Arabic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" />
-  <link rel="modulepreload" href="intro3d.js?v=20261226l" />
-  <link rel="preload" as="image" href="assets/images/bella-emblem-matte.png?v=20261226l" />
-  <link rel="stylesheet" href="styles.css?v=20261226l" />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js" />
+  <link rel="modulepreload" href="intro3d.js?v=20261226m" />
+  <link rel="preload" as="image" href="assets/images/bella-emblem-matte.jpg?v=20261226m" />
+  <link rel="stylesheet" href="styles.css?v=20261226m" />
 </head>
 <body class="intro-active">
   <script>
     (function () {
       var KEY = 'bella_perfumes_settings_v1';
-      var VER = '20261226l';
+      var VER = '20261226m';
       var URL_SETTINGS = 'https://firestore.googleapis.com/v1/projects/bella-perfumes-iq-c0fe8/databases/(default)/documents/settings/store';
       var resolved = false;
 
@@ -146,7 +147,7 @@
       </footer>
     </div>
   </section>
-  <script type="module" src="intro3d.js?v=20261226l"></script>
+  <script type="module" src="intro3d.js?v=20261226m"></script>
 
   <!-- طبقة تأثيرات النقر الذهبية -->
   <div id="click-fx-layer" class="click-fx-layer" aria-hidden="true"></div>
@@ -1209,8 +1210,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261226l"></script>
-  <script src="app.js?v=20261226l"></script>
-  <script type="module" src="cloud.js?v=20261226l"></script>
+  <script src="data.js?v=20261226m" defer></script>
+  <script src="app.js?v=20261226m" defer></script>
 </body>
 </html>
