@@ -50,7 +50,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.0));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.14;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -131,43 +131,43 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const LIGHT_PRESETS = {
     pending: {
-      ambient: 0xf6eee0, ambientI: 0.36,
-      key: 0xfff3dc, keyI: 2.08,
-      fill: 0xdad5cc, fillI: 1.02,
-      rimL: 0xffcf7e, rimLI: 1.95,
-      rimR: 0xfff6e6, rimRI: 1.88,
-      bounce: 0xd49a3a, bounceI: 4.2,
-      hat: 0xffe4ad, hatI: 4.0,
+      ambient: 0xf7f7f9, ambientI: 0.48,
+      key: 0xfffdf9, keyI: 2.10,
+      fill: 0xf2f2f6, fillI: 1.25,
+      rimL: 0xffe4b3, rimLI: 1.95,
+      rimR: 0xffffff, rimRI: 1.95,
+      bounce: 0xe6d6bc, bounceI: 4.0,
+      hat: 0xfff0d4, hatI: 4.0,
       aura: 0xcd9534
     },
     classic: {
-      ambient: 0xf6eee0, ambientI: 0.36,
-      key: 0xfff3dc, keyI: 2.12,
-      fill: 0xdad5cc, fillI: 1.05,
-      rimL: 0xffcf7e, rimLI: 2.0,
-      rimR: 0xfff6e6, rimRI: 1.92,
-      bounce: 0xd49a3a, bounceI: 4.6,
-      hat: 0xffe4ad, hatI: 4.0,
+      ambient: 0xf7f7f9, ambientI: 0.48,
+      key: 0xfffdf9, keyI: 2.14,
+      fill: 0xf2f2f6, fillI: 1.28,
+      rimL: 0xffe4b3, rimLI: 2.0,
+      rimR: 0xffffff, rimRI: 2.0,
+      bounce: 0xe6d6bc, bounceI: 4.2,
+      hat: 0xfff0d4, hatI: 4.0,
       aura: 0xcd9534
     },
     christmas: {
-      ambient: 0xf5e8e6, ambientI: 0.38,
-      key: 0xfff2dc, keyI: 2.15,
-      fill: 0xdccac8, fillI: 1.08,
-      rimL: 0xffcb78, rimLI: 2.05,
-      rimR: 0xfff2d8, rimRI: 2.0,
-      bounce: 0xb82438, bounceI: 3.8,
-      hat: 0xffe5b8, hatI: 5.2,
+      ambient: 0xf7f3f3, ambientI: 0.48,
+      key: 0xfffdf9, keyI: 2.16,
+      fill: 0xf0ecef, fillI: 1.26,
+      rimL: 0xffdfad, rimLI: 2.0,
+      rimR: 0xfff9f0, rimRI: 2.05,
+      bounce: 0xb82438, bounceI: 3.4,
+      hat: 0xffeed6, hatI: 4.8,
       aura: 0xa61e34
     },
     halloween: {
-      ambient: 0xdcd4ea, ambientI: 0.36,
-      key: 0xffe7cc, keyI: 2.05,
-      fill: 0x9b82bd, fillI: 1.05,
-      rimL: 0xe68432, rimLI: 2.1,
-      rimR: 0xd9c2ff, rimRI: 2.0,
-      bounce: 0xc25b14, bounceI: 4.2,
-      hat: 0xd8c8f5, hatI: 5.0,
+      ambient: 0xeeeaf4, ambientI: 0.48,
+      key: 0xfff6eb, keyI: 2.08,
+      fill: 0xc9bce0, fillI: 1.22,
+      rimL: 0xeba15e, rimLI: 2.05,
+      rimR: 0xe9ddff, rimRI: 2.0,
+      bounce: 0xc25b14, bounceI: 3.8,
+      hat: 0xe8dff8, hatI: 4.8,
       aura: 0x7b3fa8
     }
   };
@@ -774,35 +774,43 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const matteGlassMaps = createMatteBlackGlassMaps();
   const matteBlackMat = new THREE.MeshPhysicalMaterial({
-    color: 0xeae2d3,
-    roughness: 0.44,
+    color: 0xf6f4ef,
+    roughness: 0.34,
     roughnessMap: matteGlassMaps.roughnessMap,
     bumpMap: matteGlassMaps.bumpMap,
-    bumpScale: 0.0035,
-    metalness: 0.03,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.38,
-    envMapIntensity: 0.85
+    bumpScale: 0.003,
+    metalness: 0.02,
+    clearcoat: 0.48,
+    clearcoatRoughness: 0.22,
+    sheen: 0.35,
+    sheenColor: new THREE.Color(0xffffff),
+    emissive: 0x161513,
+    emissiveIntensity: 0.15,
+    envMapIntensity: 1.02
   });
 
   const glossyBaseBandMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd9cebc,
-    roughness: 0.22,
-    metalness: 0.05,
-    clearcoat: 0.82,
-    clearcoatRoughness: 0.16,
-    envMapIntensity: 0.95
+    color: 0xebe8e1,
+    roughness: 0.16,
+    metalness: 0.04,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.12,
+    emissive: 0x121110,
+    emissiveIntensity: 0.12,
+    envMapIntensity: 1.12
   });
 
   const pianoSphereMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe4dac8,
-    metalness: 0.05,
-    roughness: 0.04,
+    color: 0xf3f0e9,
+    metalness: 0.04,
+    roughness: 0.03,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.015,
+    clearcoatRoughness: 0.012,
     ior: 1.56,
     reflectivity: 0.95,
-    envMapIntensity: 1.25
+    emissive: 0x100f0e,
+    emissiveIntensity: 0.10,
+    envMapIntensity: 1.32
   });
 
   /* ------------------------------------------------------------------------
@@ -888,7 +896,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const seamRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.795, 0.005, 10, 96),
-    new THREE.MeshStandardMaterial({ color: 0xc9a156, roughness: 0.28, metalness: 0.86, envMapIntensity: 1.6 })
+    new THREE.MeshStandardMaterial({ color: 0xd4af62, roughness: 0.26, metalness: 0.88, envMapIntensity: 1.6 })
   );
   seamRing.rotation.x = Math.PI / 2;
   seamRing.position.y = -1.035;
