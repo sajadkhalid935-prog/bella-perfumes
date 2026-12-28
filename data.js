@@ -7,7 +7,8 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    PRODUCTS: 'bella_perfumes_products_v5',
+    PRODUCTS: 'bella_perfumes_products_v6',
+    LEGACY_PRODUCTS_V5: 'bella_perfumes_products_v5',
     LEGACY_PRODUCTS_V4: 'bella_perfumes_products_v4',
     LEGACY_PRODUCTS_V3: 'bella_perfumes_products_v3',
     LEGACY_PRODUCTS_V2: 'bella_perfumes_products_v2',
@@ -40,7 +41,19 @@
     'p-libre-intense',
     'p-sauvage-elixir',
     'p-delina',
-    'p-oud-maracuja'
+    'p-oud-maracuja',
+    'p-billie-eilish',
+    'p-burberry-her',
+    'p-boss-bottled',
+    'p-versace-eros',
+    'p-gucci-bloom',
+    'p-royale-blue',
+    'p-acqua-di-gio-black',
+    'p-le-male-elixir',
+    'p-hudson-valley',
+    'p-black-afgano',
+    'p-la-luna',
+    'p-black-opium'
   ];
 
   const DEFAULT_SETTINGS = {
@@ -451,6 +464,186 @@
         'تناقض آسر وغير تقليدي بين إشراقة الباشن فروت المنعشة وفخامة العود والزعفران والجلد الناعم مع لمسة بخورية دافئة تفرض حضورها في كل مكان.',
       notes: ['باشن فروت', 'زعفران', 'عود فاخر', 'جلد ناعم', 'بخور وباتشولي'],
       sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-billie-eilish',
+      name: 'بديل Billie Eilish (بيلي آيليش)',
+      subtitle: 'البديل الزيتي الرسمي • دفء الفانيليا والكراميل',
+      category: 'women',
+      isPackage: false,
+      image: 'assets/images/perfume-billie-eilish.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['فانيليا ومسك', 'شتوي دافئ', 'فواح وقوي'],
+      description:
+        'عطر أنثوي فريد يمزج بين حلاوة الكراميل ودفء الفانيليا مع لمسات التوت البري والكاكاو والمسك؛ يستقر على قاعدة خشبية جذابة من الباتشولي والعنبر وخشب الصندل.',
+      notes: ['التوت البري', 'الفانيليا', 'المسك', 'الكاكاو', 'الكراميل', 'البنفسج', 'الباتشولي', 'العنبر وخشب الصندل'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-burberry-her',
+      name: 'بديل Burberry Her Eau de Parfum (بربري هير)',
+      subtitle: 'البديل الزيتي الرسمي • فواكه حمراء وزهور ناعمة',
+      category: 'women',
+      isPackage: false,
+      image: 'assets/images/perfume-burberry-her.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['هادئ', 'زهري', 'فانيليا ومسك'],
+      description:
+        'عطر أنثوي عصري يأسر الحواس بمزيج شهي من الفراولة والتوت والكرز في المقدمة، وقلب زهري ناعم من الياسمين والفاونيا، فوق قاعدة دافئة من الفانيليا والمسك والعنبر وخشب الصندل.',
+      notes: ['الفراولة والتوت', 'التوت الأسود والكرز', 'الياسمين', 'الفاونيا', 'الفانيليا', 'المسك والعنبر', 'خشب الصندل'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-boss-bottled',
+      name: 'بديل Boss Bottled — Hugo Boss (بوس بوتلد)',
+      subtitle: 'البديل الزيتي الرسمي • أناقة ودفء رجالي كلاسيكي',
+      category: 'men',
+      isPackage: false,
+      image: 'assets/images/perfume-boss-bottled.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['رسمي', 'خشبي', 'شتوي دافئ'],
+      description:
+        'عطر يجمع بين الأناقة والدفء والفخامة بتركيبة متوازنة؛ ينطلق بالتفاح الأخضر والحمضيات، ويتألق بقلب القرفة وإبرة الراعي والزهور، فوق قاعدة غنية من خشب الصندل والتونكا والفانيليا.',
+      notes: ['التفاح الأخضر', 'القرفة', 'إبرة الراعي', 'خشب الصندل', 'حبوب التونكا', 'الفانيليا والأخشاب'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-versace-eros',
+      name: 'بديل Versace Eros (فرزاتشي إيروس)',
+      subtitle: 'البديل الزيتي الرسمي • انتعاش وثقة وجاذبية قوية',
+      category: 'men',
+      isPackage: false,
+      image: 'assets/images/perfume-versace-eros.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['فواح وقوي', 'صيفي منعش', 'فانيليا ومسك'],
+      description:
+        'إصدار رجالي جريء ومنعش يبدأ بنفحات النعناع والتفاح الأخضر والليمون، ويحتضن قلباً دافئاً من حبوب التونكا والفانيليا وإبرة الراعي، ليستقر على قاعدة ساحرة من الفانيليا والعنبر والأخشاب.',
+      notes: ['النعناع', 'التفاح الأخضر والليمون', 'إبرة الراعي', 'حبوب التونكا', 'الفانيليا', 'العنبر والأخشاب'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-gucci-bloom',
+      name: 'بديل Gucci Bloom (غوتشي بلوم)',
+      subtitle: 'البديل الزيتي الرسمي • عبير الأنوثة والزهور البيضاء',
+      category: 'women',
+      isPackage: false,
+      image: 'assets/images/perfume-gucci-bloom.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['هادئ', 'زهري', 'صيفي منعش'],
+      description:
+        'عبير الأنوثة وجمال الزهور في زجاجة واحدة؛ يفتتح بنفحات الياسمين الهندي المشرقة، ويتفتح قلبه بمسك الروم النقي فوق قاعدة هادئة ومخملية من المسك الناعم.',
+      notes: ['الياسمين الهندي', 'مسك الروم', 'المسك الناعم'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-royale-blue',
+      name: 'بديل Royale Blue — Rasasi (رويال بلو)',
+      subtitle: 'البديل الزيتي الرسمي • فخامة الحضور والأناقة الرجالية',
+      category: 'men',
+      isPackage: false,
+      image: 'assets/images/perfume-royale-blue.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['صيفي منعش', 'رسمي', 'هادئ'],
+      description:
+        'فخامة الحضور وأناقة التفاصيل في عطر واحد؛ رائحة رجالية مميزة تجمع بين الانتعاش والجاذبية لترافقك بأناقة وثبات طويل في مختلف الأوقات والمناسبات.',
+      notes: ['انتعاش بحري وحمضيات', 'نفحات زهرية خفيفة', 'خشب الصندل', 'مسك وعنبر ناعم'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-acqua-di-gio-black',
+      name: 'بديل Acqua di Giò Black — Giorgio Armani (أكوا دي جيو بلاك)',
+      subtitle: 'البديل الزيتي الرسمي • جاذبية بحرية راقية ومنعشة',
+      category: 'men',
+      isPackage: false,
+      image: 'assets/images/perfume-acqua-di-gio-black.jpg',
+      longevity: '48 ساعة',
+      badge: 'جديد',
+      traits: ['صيفي منعش', 'رسمي', 'فواح وقوي'],
+      description:
+        'عطر يجمع بين الفخامة والجاذبية بلمسة رجالية أنيقة تترك انطباعاً لا يُنسى؛ يمزج انتعاش البرغموت البحري والحمضيات مع قلب عطري وأخشاب دافئة وعنبر راقٍ.',
+      notes: ['انتعاش بحري وليمون', 'برغموت', 'أعشاب عطرية', 'أخشاب دافئة', 'عنبر وباتشولي'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-le-male-elixir',
+      name: 'بديل Jean Paul Gaultier Le Male Elixir (لو مال إلكسير)',
+      subtitle: 'البديل الزيتي الرسمي • عسل وتبغ وفانيليا بثبات عالٍ',
+      category: 'men',
+      isPackage: false,
+      image: 'assets/images/perfume-le-male-elixir.jpg',
+      longevity: '48 ساعة',
+      badge: 'الأكثر طلباً',
+      traits: ['فواح وقوي', 'شتوي دافئ', 'شرقي'],
+      description:
+        'عطر آسر بفوحان قوي وثبات يدوم حتى 48 ساعة؛ يفتتح بانتعاش اللافندر والنعناع، ثم يذوب في قلب دافئ من الفانيليا والبنزوين على قاعدة غنية من العسل وحبوب التونكا والتبغ.',
+      notes: ['لافندر ونعناع', 'فانيليا', 'بنزوين', 'عسل فاخر', 'حبوب التونكا', 'تبغ دافئ'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-hudson-valley',
+      name: 'بديل Hudson Valley — قصة (هدسون فالي)',
+      subtitle: 'البديل الزيتي الرسمي • حين تجتمع الفخامة مع التميّز',
+      category: 'unisex',
+      isPackage: false,
+      image: 'assets/images/perfume-hudson-valley.jpg',
+      longevity: '48 ساعة',
+      badge: 'نيش فاخر',
+      traits: ['فواح وقوي', 'صيفي منعش', 'رسمي'],
+      description:
+        'حين تجتمع الفخامة مع التميّز تكون النتيجة عطراً استثنائياً؛ يفتتح بالحمضيات والجريب فروت والنعناع، ويتألق بقلب الزنجبيل واللافندر والفلفل فوق قاعدة راقية من الأخشاب والعنبر.',
+      notes: ['الحمضيات والجريب فروت', 'النعناع', 'الزنجبيل', 'اللافندر', 'الفلفل', 'الأخشاب والعنبر'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-black-afgano',
+      name: 'بديل Black Afgano — Nasomatto (بلاك أفغانو)',
+      subtitle: 'البديل الزيتي الرسمي • غموض لا يُنسى وحضور يفرض نفسه',
+      category: 'unisex',
+      isPackage: false,
+      image: 'assets/images/perfume-black-afgano.jpg',
+      longevity: '48 ساعة',
+      badge: 'إصدار نيش',
+      traits: ['فواح وقوي', 'شرقي', 'خشبي'],
+      description:
+        'غموض لا يُنسى وحضور يفرض نفسه لعشاق العطور المختلفة والجريئة؛ مزيج داكن فاخر من الروائح البخورية والقهوة والتبغ والأخشاب والعود بثبات استثنائي طويل الأمد.',
+      notes: ['بخور فاخر', 'قهوة وتبغ', 'أخشاب داكنة', 'عود عميق', 'عنبر ومسك'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-la-luna',
+      name: 'بديل La Luna — قصة (لا لونا)',
+      subtitle: 'البديل الزيتي الرسمي • فخامة التفاصيل وسحر التميّز',
+      category: 'unisex',
+      isPackage: false,
+      image: 'assets/images/perfume-la-luna.jpg',
+      longevity: '48 ساعة',
+      badge: 'نيش فاخر',
+      traits: ['شرقي', 'شتوي دافئ', 'فواح وقوي'],
+      description:
+        'فخامة التفاصيل وسحر التميّز؛ عطر يحوّل حضورك إلى حكاية لا تُنسى بتركيبة شرقية مخملية غنية تمتزج فيها الأخشاب الراقية مع العنبر والزهور الدافئة بثبات يدوم 48 ساعة.',
+      notes: ['نفحات شرقية دافئة', 'زهور فاخرة', 'أخشاب ثمينة', 'عنبر ومسك'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
+    },
+    {
+      id: 'p-black-opium',
+      name: 'بديل Black Opium — Yves Saint Laurent (بلاك أوبيوم)',
+      subtitle: 'البديل الزيتي الرسمي • القهوة والفانيليا بجاذبية لا تُقاوم',
+      category: 'women',
+      isPackage: false,
+      image: 'assets/images/perfume-black-opium.jpg',
+      longevity: '48 ساعة',
+      badge: 'الأكثر طلباً',
+      traits: ['فواح وقوي', 'شتوي دافئ', 'فانيليا ومسك'],
+      description:
+        'جاذبية لا تُقاوم وأنوثة تترك أثراً لا يُنسى؛ مزيج دافئ وساحر من القهوة والفانيليا مع لمسات زهرية ناعمة لعطر يجمع بين الغموض والفخامة في السهرات والأجواء الباردة.',
+      notes: ['القهوة الداكنة', 'الفانيليا', 'زهور بيضاء ناعمة', 'خشب الأرز والباتشولي'],
+      sizes: cloneSizes(DEFAULT_PERFUME_SIZES)
     }
   ];
 
@@ -631,7 +824,7 @@
       // Migrate any custom admin-added items created under legacy v2 / v1 storage
       const seen = {};
       const customItems = [];
-      [STORAGE_KEYS.LEGACY_PRODUCTS_V4, STORAGE_KEYS.LEGACY_PRODUCTS_V3, STORAGE_KEYS.LEGACY_PRODUCTS_V2, STORAGE_KEYS.LEGACY_PRODUCTS].forEach(function (k) {
+      [STORAGE_KEYS.LEGACY_PRODUCTS_V5, STORAGE_KEYS.LEGACY_PRODUCTS_V4, STORAGE_KEYS.LEGACY_PRODUCTS_V3, STORAGE_KEYS.LEGACY_PRODUCTS_V2, STORAGE_KEYS.LEGACY_PRODUCTS].forEach(function (k) {
         const legacy = safeReadJSON(k, null);
         if (Array.isArray(legacy) && legacy.length > 0) {
           legacy.forEach(function (item) {
