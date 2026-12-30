@@ -50,7 +50,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.0));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.02;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -131,42 +131,42 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const LIGHT_PRESETS = {
     pending: {
-      ambient: 0xf7f7f9, ambientI: 0.48,
-      key: 0xfffdf9, keyI: 2.10,
-      fill: 0xf2f2f6, fillI: 1.25,
-      rimL: 0xffe4b3, rimLI: 1.95,
-      rimR: 0xffffff, rimRI: 1.95,
-      bounce: 0xe6d6bc, bounceI: 4.0,
+      ambient: 0xf4f1e8, ambientI: 0.38,
+      key: 0xfff9ee, keyI: 1.82,
+      fill: 0xece9e0, fillI: 0.94,
+      rimL: 0xffe2ad, rimLI: 1.75,
+      rimR: 0xfff8ec, rimRI: 1.75,
+      bounce: 0xdfcda8, bounceI: 3.2,
       hat: 0xfff0d4, hatI: 4.0,
       aura: 0xcd9534
     },
     classic: {
-      ambient: 0xf7f7f9, ambientI: 0.48,
-      key: 0xfffdf9, keyI: 2.14,
-      fill: 0xf2f2f6, fillI: 1.28,
-      rimL: 0xffe4b3, rimLI: 2.0,
-      rimR: 0xffffff, rimRI: 2.0,
-      bounce: 0xe6d6bc, bounceI: 4.2,
+      ambient: 0xf4f1e8, ambientI: 0.38,
+      key: 0xfff9ee, keyI: 1.85,
+      fill: 0xece9e0, fillI: 0.95,
+      rimL: 0xffe2ad, rimLI: 1.80,
+      rimR: 0xfff8ec, rimRI: 1.80,
+      bounce: 0xdfcda8, bounceI: 3.4,
       hat: 0xfff0d4, hatI: 4.0,
       aura: 0xcd9534
     },
     christmas: {
-      ambient: 0xf7f3f3, ambientI: 0.48,
-      key: 0xfffdf9, keyI: 2.16,
-      fill: 0xf0ecef, fillI: 1.26,
-      rimL: 0xffdfad, rimLI: 2.0,
-      rimR: 0xfff9f0, rimRI: 2.05,
-      bounce: 0xb82438, bounceI: 3.4,
+      ambient: 0xf4f0e8, ambientI: 0.38,
+      key: 0xfff9ee, keyI: 1.85,
+      fill: 0xebe6df, fillI: 0.94,
+      rimL: 0xffdfad, rimLI: 1.80,
+      rimR: 0xfff8ec, rimRI: 1.82,
+      bounce: 0xb82438, bounceI: 2.1,
       hat: 0xffeed6, hatI: 4.8,
       aura: 0xa61e34
     },
     halloween: {
-      ambient: 0xeeeaf4, ambientI: 0.48,
-      key: 0xfff6eb, keyI: 2.08,
-      fill: 0xc9bce0, fillI: 1.22,
-      rimL: 0xeba15e, rimLI: 2.05,
-      rimR: 0xe9ddff, rimRI: 2.0,
-      bounce: 0xc25b14, bounceI: 3.8,
+      ambient: 0xede8ee, ambientI: 0.38,
+      key: 0xfff5e6, keyI: 1.82,
+      fill: 0xc9bce0, fillI: 0.94,
+      rimL: 0xeba15e, rimLI: 1.85,
+      rimR: 0xe9ddff, rimRI: 1.80,
+      bounce: 0xc25b14, bounceI: 2.8,
       hat: 0xe8dff8, hatI: 4.8,
       aura: 0x7b3fa8
     }
@@ -774,43 +774,37 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   const matteGlassMaps = createMatteBlackGlassMaps();
   const matteBlackMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf6f4ef,
-    roughness: 0.34,
+    color: 0xf0ede1,
+    roughness: 0.56,
     roughnessMap: matteGlassMaps.roughnessMap,
     bumpMap: matteGlassMaps.bumpMap,
     bumpScale: 0.003,
     metalness: 0.02,
-    clearcoat: 0.48,
-    clearcoatRoughness: 0.22,
-    sheen: 0.35,
-    sheenColor: new THREE.Color(0xffffff),
-    emissive: 0x161513,
-    emissiveIntensity: 0.15,
-    envMapIntensity: 1.02
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.44,
+    sheen: 0.14,
+    sheenColor: new THREE.Color(0xf1eee3),
+    envMapIntensity: 0.72
   });
 
   const glossyBaseBandMat = new THREE.MeshPhysicalMaterial({
-    color: 0xebe8e1,
-    roughness: 0.16,
-    metalness: 0.04,
-    clearcoat: 0.92,
-    clearcoatRoughness: 0.12,
-    emissive: 0x121110,
-    emissiveIntensity: 0.12,
-    envMapIntensity: 1.12
+    color: 0xe7e3d6,
+    roughness: 0.24,
+    metalness: 0.03,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.82
   });
 
   const pianoSphereMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf3f0e9,
-    metalness: 0.04,
-    roughness: 0.03,
+    color: 0xede9dc,
+    metalness: 0.03,
+    roughness: 0.05,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.012,
-    ior: 1.56,
-    reflectivity: 0.95,
-    emissive: 0x100f0e,
-    emissiveIntensity: 0.10,
-    envMapIntensity: 1.32
+    clearcoatRoughness: 0.018,
+    ior: 1.54,
+    reflectivity: 0.90,
+    envMapIntensity: 1.04
   });
 
   /* ------------------------------------------------------------------------
